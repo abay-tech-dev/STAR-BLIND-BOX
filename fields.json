@@ -1,0 +1,1615 @@
+{
+  "cmdOpen": {
+    "type": "text",
+    "label": "Open-box command",
+    "value": "!starbox",
+    "group": "1. Box triggers"
+  },
+  "cmdOpenAccess": {
+    "type": "dropdown",
+    "label": "Who can use the open command",
+    "value": "everyone",
+    "options": {
+      "everyone": "Everyone",
+      "subs": "Subs, VIPs & mods",
+      "vips": "VIPs & mods",
+      "mods": "Mods only",
+      "off": "Disabled (events only)"
+    },
+    "group": "1. Box triggers"
+  },
+  "cooldown": {
+    "type": "number",
+    "label": "Open command cooldown per viewer (sec)",
+    "value": 60,
+    "min": 0,
+    "max": 3600,
+    "step": 5,
+    "group": "1. Box triggers"
+  },
+  "rewardId": {
+    "type": "text",
+    "label": "Channel points reward ID (optional)",
+    "value": "",
+    "group": "1. Box triggers"
+  },
+  "showRewardIds": {
+    "type": "checkbox",
+    "label": "Show reward IDs on screen (setup helper)",
+    "value": false,
+    "group": "1. Box triggers"
+  },
+  "followEnabled": {
+    "type": "checkbox",
+    "label": "Follow = 1 box",
+    "value": true,
+    "group": "1. Box triggers"
+  },
+  "subEnabled": {
+    "type": "checkbox",
+    "label": "Subscriptions give boxes",
+    "value": true,
+    "group": "1. Box triggers"
+  },
+  "subBoxes": {
+    "type": "number",
+    "label": "Boxes per sub",
+    "value": 1,
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "giftBoxTo": {
+    "type": "dropdown",
+    "label": "Gifted sub: who gets the box",
+    "value": "recipient",
+    "options": {
+      "recipient": "Recipient",
+      "gifter": "Gifter"
+    },
+    "group": "1. Box triggers"
+  },
+  "cheerEnabled": {
+    "type": "checkbox",
+    "label": "Bits give boxes",
+    "value": true,
+    "group": "1. Box triggers"
+  },
+  "bitsPerBox": {
+    "type": "number",
+    "label": "Bits per box",
+    "value": 100,
+    "min": 1,
+    "max": 100000,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "tipEnabled": {
+    "type": "checkbox",
+    "label": "Tips / Super Chats give boxes",
+    "value": true,
+    "group": "1. Box triggers"
+  },
+  "tipPerBox": {
+    "type": "number",
+    "label": "Tip amount per box",
+    "value": 5,
+    "min": 1,
+    "max": 10000,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "raidEnabled": {
+    "type": "checkbox",
+    "label": "Raid = 1 box for the raider",
+    "value": false,
+    "group": "1. Box triggers"
+  },
+  "raidMinViewers": {
+    "type": "number",
+    "label": "Raid minimum viewers",
+    "value": 5,
+    "min": 1,
+    "max": 10000,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "maxBoxesPerEvent": {
+    "type": "number",
+    "label": "Max boxes per single event",
+    "value": 5,
+    "min": 1,
+    "max": 50,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "maxQueue": {
+    "type": "number",
+    "label": "Max boxes waiting in queue",
+    "value": 50,
+    "min": 1,
+    "max": 500,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "fastQueueAt": {
+    "type": "number",
+    "label": "Speed up animations when this many boxes are waiting",
+    "value": 4,
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "group": "1. Box triggers"
+  },
+  "rateCommon": {
+    "type": "number",
+    "label": "Common — drop weight",
+    "value": 60,
+    "min": 0,
+    "max": 1000,
+    "step": 1,
+    "group": "2. Rarity & rainbow"
+  },
+  "rateRare": {
+    "type": "number",
+    "label": "Rare — drop weight",
+    "value": 25,
+    "min": 0,
+    "max": 1000,
+    "step": 1,
+    "group": "2. Rarity & rainbow"
+  },
+  "rateEpic": {
+    "type": "number",
+    "label": "Epic — drop weight",
+    "value": 12,
+    "min": 0,
+    "max": 1000,
+    "step": 1,
+    "group": "2. Rarity & rainbow"
+  },
+  "rateLegendary": {
+    "type": "number",
+    "label": "Legendary — drop weight",
+    "value": 3,
+    "min": 0,
+    "max": 1000,
+    "step": 1,
+    "group": "2. Rarity & rainbow"
+  },
+  "label_common": {
+    "type": "text",
+    "label": "Common — label",
+    "value": "Common",
+    "group": "2. Rarity & rainbow"
+  },
+  "tierColorCommon": {
+    "type": "colorpicker",
+    "label": "Common — glow color",
+    "value": "#b8b8c8",
+    "group": "2. Rarity & rainbow"
+  },
+  "label_rare": {
+    "type": "text",
+    "label": "Rare — label",
+    "value": "Rare",
+    "group": "2. Rarity & rainbow"
+  },
+  "tierColorRare": {
+    "type": "colorpicker",
+    "label": "Rare — glow color",
+    "value": "#4da3ff",
+    "group": "2. Rarity & rainbow"
+  },
+  "label_epic": {
+    "type": "text",
+    "label": "Epic — label",
+    "value": "Epic",
+    "group": "2. Rarity & rainbow"
+  },
+  "tierColorEpic": {
+    "type": "colorpicker",
+    "label": "Epic — glow color",
+    "value": "#b05cff",
+    "group": "2. Rarity & rainbow"
+  },
+  "label_legendary": {
+    "type": "text",
+    "label": "Legendary — label",
+    "value": "Legendary",
+    "group": "2. Rarity & rainbow"
+  },
+  "tierColorLegendary": {
+    "type": "colorpicker",
+    "label": "Legendary — glow color",
+    "value": "#ffc531",
+    "group": "2. Rarity & rainbow"
+  },
+  "rainbowEnabled": {
+    "type": "checkbox",
+    "label": "Rainbow variants (shiny)",
+    "value": true,
+    "group": "2. Rarity & rainbow"
+  },
+  "rainbowChance": {
+    "type": "number",
+    "label": "Rainbow chance per box (%)",
+    "value": 3,
+    "min": 0,
+    "max": 100,
+    "step": 0.5,
+    "group": "2. Rarity & rainbow"
+  },
+  "star1Name": {
+    "type": "text",
+    "label": "Star #1 — name",
+    "value": "Ruby Star",
+    "group": "3. Stars"
+  },
+  "star1Color": {
+    "type": "colorpicker",
+    "label": "Star #1 — color",
+    "value": "#ff4d5e",
+    "group": "3. Stars"
+  },
+  "star1Tier": {
+    "type": "dropdown",
+    "label": "Star #1 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star1Image": {
+    "type": "image-input",
+    "label": "Star #1 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star2Name": {
+    "type": "text",
+    "label": "Star #2 — name",
+    "value": "Tangerine Star",
+    "group": "3. Stars"
+  },
+  "star2Color": {
+    "type": "colorpicker",
+    "label": "Star #2 — color",
+    "value": "#ff8a3d",
+    "group": "3. Stars"
+  },
+  "star2Tier": {
+    "type": "dropdown",
+    "label": "Star #2 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star2Image": {
+    "type": "image-input",
+    "label": "Star #2 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star3Name": {
+    "type": "text",
+    "label": "Star #3 — name",
+    "value": "Lemon Star",
+    "group": "3. Stars"
+  },
+  "star3Color": {
+    "type": "colorpicker",
+    "label": "Star #3 — color",
+    "value": "#ffd84d",
+    "group": "3. Stars"
+  },
+  "star3Tier": {
+    "type": "dropdown",
+    "label": "Star #3 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star3Image": {
+    "type": "image-input",
+    "label": "Star #3 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star4Name": {
+    "type": "text",
+    "label": "Star #4 — name",
+    "value": "Lime Star",
+    "group": "3. Stars"
+  },
+  "star4Color": {
+    "type": "colorpicker",
+    "label": "Star #4 — color",
+    "value": "#9be15d",
+    "group": "3. Stars"
+  },
+  "star4Tier": {
+    "type": "dropdown",
+    "label": "Star #4 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star4Image": {
+    "type": "image-input",
+    "label": "Star #4 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star5Name": {
+    "type": "text",
+    "label": "Star #5 — name",
+    "value": "Mint Star",
+    "group": "3. Stars"
+  },
+  "star5Color": {
+    "type": "colorpicker",
+    "label": "Star #5 — color",
+    "value": "#3ddc97",
+    "group": "3. Stars"
+  },
+  "star5Tier": {
+    "type": "dropdown",
+    "label": "Star #5 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star5Image": {
+    "type": "image-input",
+    "label": "Star #5 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star6Name": {
+    "type": "text",
+    "label": "Star #6 — name",
+    "value": "Sky Star",
+    "group": "3. Stars"
+  },
+  "star6Color": {
+    "type": "colorpicker",
+    "label": "Star #6 — color",
+    "value": "#4dc3ff",
+    "group": "3. Stars"
+  },
+  "star6Tier": {
+    "type": "dropdown",
+    "label": "Star #6 — rarity",
+    "value": "common",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star6Image": {
+    "type": "image-input",
+    "label": "Star #6 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star7Name": {
+    "type": "text",
+    "label": "Star #7 — name",
+    "value": "Ocean Star",
+    "group": "3. Stars"
+  },
+  "star7Color": {
+    "type": "colorpicker",
+    "label": "Star #7 — color",
+    "value": "#3d6bff",
+    "group": "3. Stars"
+  },
+  "star7Tier": {
+    "type": "dropdown",
+    "label": "Star #7 — rarity",
+    "value": "rare",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star7Image": {
+    "type": "image-input",
+    "label": "Star #7 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star8Name": {
+    "type": "text",
+    "label": "Star #8 — name",
+    "value": "Indigo Star",
+    "group": "3. Stars"
+  },
+  "star8Color": {
+    "type": "colorpicker",
+    "label": "Star #8 — color",
+    "value": "#7a6bff",
+    "group": "3. Stars"
+  },
+  "star8Tier": {
+    "type": "dropdown",
+    "label": "Star #8 — rarity",
+    "value": "rare",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star8Image": {
+    "type": "image-input",
+    "label": "Star #8 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star9Name": {
+    "type": "text",
+    "label": "Star #9 — name",
+    "value": "Violet Star",
+    "group": "3. Stars"
+  },
+  "star9Color": {
+    "type": "colorpicker",
+    "label": "Star #9 — color",
+    "value": "#b05cff",
+    "group": "3. Stars"
+  },
+  "star9Tier": {
+    "type": "dropdown",
+    "label": "Star #9 — rarity",
+    "value": "rare",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star9Image": {
+    "type": "image-input",
+    "label": "Star #9 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star10Name": {
+    "type": "text",
+    "label": "Star #10 — name",
+    "value": "Rose Star",
+    "group": "3. Stars"
+  },
+  "star10Color": {
+    "type": "colorpicker",
+    "label": "Star #10 — color",
+    "value": "#ff5cc8",
+    "group": "3. Stars"
+  },
+  "star10Tier": {
+    "type": "dropdown",
+    "label": "Star #10 — rarity",
+    "value": "epic",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star10Image": {
+    "type": "image-input",
+    "label": "Star #10 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star11Name": {
+    "type": "text",
+    "label": "Star #11 — name",
+    "value": "Pearl Star",
+    "group": "3. Stars"
+  },
+  "star11Color": {
+    "type": "colorpicker",
+    "label": "Star #11 — color",
+    "value": "#f2f2ff",
+    "group": "3. Stars"
+  },
+  "star11Tier": {
+    "type": "dropdown",
+    "label": "Star #11 — rarity",
+    "value": "epic",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star11Image": {
+    "type": "image-input",
+    "label": "Star #11 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "star12Name": {
+    "type": "text",
+    "label": "Star #12 — name",
+    "value": "Gold Star",
+    "group": "3. Stars"
+  },
+  "star12Color": {
+    "type": "colorpicker",
+    "label": "Star #12 — color",
+    "value": "#ffc531",
+    "group": "3. Stars"
+  },
+  "star12Tier": {
+    "type": "dropdown",
+    "label": "Star #12 — rarity",
+    "value": "legendary",
+    "options": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "3. Stars"
+  },
+  "star12Image": {
+    "type": "image-input",
+    "label": "Star #12 — custom image (replaces the star)",
+    "value": "",
+    "group": "3. Stars"
+  },
+  "cmdInventory": {
+    "type": "text",
+    "label": "View collection (!stars or !stars @user)",
+    "value": "!stars",
+    "group": "4. Viewer commands"
+  },
+  "cmdWho": {
+    "type": "text",
+    "label": "Who owns a star (!who 7) — helps viewers find trade partners",
+    "value": "!who",
+    "group": "4. Viewer commands"
+  },
+  "inventoryOnScreen": {
+    "type": "checkbox",
+    "label": "Show collection on screen",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "cmdHelp": {
+    "type": "text",
+    "label": "Help command",
+    "value": "!starhelp",
+    "group": "4. Viewer commands"
+  },
+  "tradeEnabled": {
+    "type": "checkbox",
+    "label": "Enable trading",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "cmdTrade": {
+    "type": "text",
+    "label": "Trade command (!trade @name 7 = ask @name for #7, a spare copy is offered automatically · !trade 3 7 = give #3 for #7 · !trade cancel)",
+    "value": "!trade",
+    "group": "4. Viewer commands"
+  },
+  "cmdAccept": {
+    "type": "text",
+    "label": "Accept a trade",
+    "value": "!accept",
+    "group": "4. Viewer commands"
+  },
+  "cmdDecline": {
+    "type": "text",
+    "label": "Decline a trade",
+    "value": "!decline",
+    "group": "4. Viewer commands"
+  },
+  "tradeOnlyDuplicates": {
+    "type": "checkbox",
+    "label": "Trading needs a spare copy (viewer keeps at least 1 of each star)",
+    "value": false,
+    "group": "4. Viewer commands"
+  },
+  "tradeTimeout": {
+    "type": "number",
+    "label": "Trade offer expires after (sec)",
+    "value": 90,
+    "min": 10,
+    "max": 600,
+    "step": 5,
+    "group": "4. Viewer commands"
+  },
+  "showTradeOffers": {
+    "type": "checkbox",
+    "label": "Show trade offers on screen",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "giftEnabled": {
+    "type": "checkbox",
+    "label": "Enable gifts (give a star to another viewer for free)",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "cmdGift": {
+    "type": "text",
+    "label": "Gift command (!gift @name 3)",
+    "value": "!gift",
+    "group": "4. Viewer commands"
+  },
+  "giftOnlyDuplicates": {
+    "type": "checkbox",
+    "label": "Gifting needs a spare copy (viewer keeps at least 1)",
+    "value": false,
+    "group": "4. Viewer commands"
+  },
+  "giftCooldown": {
+    "type": "number",
+    "label": "Gift cooldown per viewer (sec)",
+    "value": 30,
+    "min": 0,
+    "max": 3600,
+    "step": 5,
+    "group": "4. Viewer commands"
+  },
+  "betEnabled": {
+    "type": "checkbox",
+    "label": "Enable betting",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "cmdBet": {
+    "type": "text",
+    "label": "Bet a star (!bet 3)",
+    "value": "!bet",
+    "group": "4. Viewer commands"
+  },
+  "betOnlyDuplicates": {
+    "type": "checkbox",
+    "label": "Only duplicates can be bet",
+    "value": true,
+    "group": "4. Viewer commands"
+  },
+  "betWinChance": {
+    "type": "number",
+    "label": "Bet win chance (%)",
+    "value": 45,
+    "min": 1,
+    "max": 99,
+    "step": 1,
+    "group": "4. Viewer commands"
+  },
+  "betWinBoxes": {
+    "type": "number",
+    "label": "Boxes won on a winning bet",
+    "value": 1,
+    "min": 1,
+    "max": 5,
+    "step": 1,
+    "group": "4. Viewer commands"
+  },
+  "betCooldown": {
+    "type": "number",
+    "label": "Bet cooldown per viewer (sec)",
+    "value": 120,
+    "min": 0,
+    "max": 3600,
+    "step": 5,
+    "group": "4. Viewer commands"
+  },
+  "fuseEnabled": {
+    "type": "checkbox",
+    "label": "Enable fusion",
+    "value": true,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "cmdFuse": {
+    "type": "text",
+    "label": "Fuse command (!fuse = auto-pick the star you have most copies of · !fuse 3 = fuse star #3)",
+    "value": "!fuse",
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "fuseCost": {
+    "type": "number",
+    "label": "Copies of the same star used per fusion (they become 1 random star of the next rarity)",
+    "value": 3,
+    "min": 2,
+    "max": 10,
+    "step": 1,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "fuseOnlyDuplicates": {
+    "type": "checkbox",
+    "label": "Viewer always keeps 1 copy when fusing (so needs cost + 1)",
+    "value": true,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "pityEnabled": {
+    "type": "checkbox",
+    "label": "Bad-luck guarantee",
+    "value": true,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "pityAfter": {
+    "type": "number",
+    "label": "Guaranteed after X boxes without it",
+    "value": 15,
+    "min": 2,
+    "max": 200,
+    "step": 1,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "pityTier": {
+    "type": "dropdown",
+    "label": "Guaranteed rarity (or better)",
+    "value": "epic",
+    "options": {
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "cmdTop": {
+    "type": "text",
+    "label": "Leaderboard command",
+    "value": "!top",
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "topCount": {
+    "type": "number",
+    "label": "Viewers shown in leaderboard",
+    "value": 5,
+    "min": 3,
+    "max": 10,
+    "step": 1,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "topOnScreen": {
+    "type": "checkbox",
+    "label": "Show leaderboard on screen",
+    "value": true,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "topCooldown": {
+    "type": "number",
+    "label": "Leaderboard cooldown (sec, mods ignore it)",
+    "value": 30,
+    "min": 0,
+    "max": 600,
+    "step": 5,
+    "group": "5. Fusion, guarantee, ranking"
+  },
+  "goalEnabled": {
+    "type": "checkbox",
+    "label": "Community goal bar",
+    "value": true,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "goalTarget": {
+    "type": "number",
+    "label": "Goal: boxes opened by the whole chat",
+    "value": 500,
+    "min": 10,
+    "max": 100000,
+    "step": 10,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "goalText": {
+    "type": "text",
+    "label": "Goal reward (shown on the bar)",
+    "value": "Streamer plays a horror game",
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "goalRepeat": {
+    "type": "checkbox",
+    "label": "Restart the bar when reached",
+    "value": true,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "cmdHappy": {
+    "type": "text",
+    "label": "Mod command: happy hour (!happyhour 10 / !happyhour off)",
+    "value": "!happyhour",
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "happyMinutes": {
+    "type": "number",
+    "label": "Default happy hour length (min)",
+    "value": 10,
+    "min": 1,
+    "max": 180,
+    "step": 1,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "happyEffect": {
+    "type": "dropdown",
+    "label": "Happy hour effect",
+    "value": "both",
+    "options": {
+      "both": "x2 boxes + more rainbows",
+      "boxes": "x2 boxes",
+      "rainbow": "More rainbows"
+    },
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "happyRainbowMult": {
+    "type": "number",
+    "label": "Rainbow chance multiplier",
+    "value": 3,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "showcaseEnabled": {
+    "type": "checkbox",
+    "label": "Showcase: last pull + best of the stream",
+    "value": true,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "hudPosition": {
+    "type": "dropdown",
+    "label": "Goal / showcase / happy hour position",
+    "value": "top-left",
+    "options": {
+      "top-left": "Top left",
+      "top-right": "Top right",
+      "bottom-left": "Bottom left",
+      "bottom-right": "Bottom right"
+    },
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "hudScale": {
+    "type": "slider",
+    "label": "Goal / showcase size (%)",
+    "value": 100,
+    "min": 50,
+    "max": 160,
+    "step": 5,
+    "group": "6. Community goal, happy hour, showcase"
+  },
+  "cmdGive": {
+    "type": "text",
+    "label": "Give boxes (!givebox @user 3)",
+    "value": "!givebox",
+    "group": "7. Mod commands"
+  },
+  "cmdReset": {
+    "type": "text",
+    "label": "Reset (!resetstars @user — streamer: !resetstars all)",
+    "value": "!resetstars",
+    "group": "7. Mod commands"
+  },
+  "collectionId": {
+    "type": "text",
+    "label": "Collection ID (change it to start a new season)",
+    "value": "season1",
+    "group": "7. Mod commands"
+  },
+  "botEnabled": {
+    "type": "checkbox",
+    "label": "Bot replies in chat",
+    "value": false,
+    "group": "8. Chat bot & reminders"
+  },
+  "jwtToken": {
+    "type": "text",
+    "label": "StreamElements JWT token (Account > Channels > Show secrets)",
+    "value": "",
+    "group": "8. Chat bot & reminders"
+  },
+  "botAnnounceReveals": {
+    "type": "checkbox",
+    "label": "Bot announces every box result",
+    "value": false,
+    "group": "8. Chat bot & reminders"
+  },
+  "showErrorsOnScreen": {
+    "type": "checkbox",
+    "label": "When the bot is off: show errors on screen",
+    "value": true,
+    "group": "8. Chat bot & reminders"
+  },
+  "reminderMinutes": {
+    "type": "number",
+    "label": "Reminder every X minutes (0 = off)",
+    "value": 15,
+    "min": 0,
+    "max": 240,
+    "step": 1,
+    "group": "8. Chat bot & reminders"
+  },
+  "reminderTarget": {
+    "type": "dropdown",
+    "label": "Reminder shown in",
+    "value": "both",
+    "options": {
+      "both": "Chat + screen",
+      "screen": "Screen only",
+      "chat": "Chat only"
+    },
+    "group": "8. Chat bot & reminders"
+  },
+  "reminderSeconds": {
+    "type": "number",
+    "label": "Reminder banner duration (sec)",
+    "value": 10,
+    "min": 3,
+    "max": 60,
+    "step": 1,
+    "group": "8. Chat bot & reminders"
+  },
+  "bannerPosition": {
+    "type": "dropdown",
+    "label": "Banner position",
+    "value": "top",
+    "options": {
+      "bottom": "Bottom",
+      "top": "Top"
+    },
+    "group": "8. Chat bot & reminders"
+  },
+  "reminderText": {
+    "type": "text",
+    "label": "Reminder text ({open} {stars} {trade} {bet} {help})",
+    "value": "Collect all 12 stars! Type {open} to open a mystery box, {stars} to see your collection",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelp": {
+    "type": "text",
+    "label": "Chat message — Help overview (!starhelp)",
+    "value": "@{user} {open}: open a box · {stars}: your collection · {who} 7: who has star #7 · {trade} @name 7: ask for a star · {gift} @name 3: give a star · {fuse}: turn {n} copies into a rarer star · {bet} 3: bet a copy · {top}: leaderboard. More: {help} trade / fuse / rainbow / bet",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelpTrade": {
+    "type": "text",
+    "label": "Chat message — Help: trade (!starhelp trade)",
+    "value": "@{user} TRADE: {trade} @name 7 → you ask @name for star #7, the widget offers one of your spare copies in return. {trade} 3 7 → you choose: give #3, get #7. The other viewer types {accept}. Find owners with {who} 7. Nothing to give? Ask nicely for a {gift}!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelpFuse": {
+    "type": "text",
+    "label": "Chat message — Help: fuse ({n} {need})",
+    "value": "@{user} FUSE: {fuse} turns {n} copies of the same star into 1 random star of the next rarity (Common → Rare → Epic → Legendary → Rainbow). You keep 1 copy, so you need {need}. {fuse} alone picks your most duplicated star, {fuse} 3 picks star #3.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelpRainbow": {
+    "type": "text",
+    "label": "Chat message — Help: rainbow ({chance})",
+    "value": "@{user} RAINBOW ✦: each box has a {chance}% chance to give the shiny rainbow version of a star. It counts for your 12/12, and collecting all 12 rainbows makes you a RAINBOW MASTER. Add R to use one in a command: {trade} 5R 7, {bet} 5R.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelpBet": {
+    "type": "text",
+    "label": "Chat message — Help: bet ({win} {prize})",
+    "value": "@{user} BET: {bet} 3 risks 1 copy of star #3. {win}% chance to win {prize} new box(es), otherwise the copy is lost.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHelpGift": {
+    "type": "text",
+    "label": "Chat message — Help: gift",
+    "value": "@{user} GIFT: {gift} @name 3 gives one of your star #3 to @name, nothing asked in return.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgInventory": {
+    "type": "text",
+    "label": "Chat message — Inventory ({user} {found} {list} {missing})",
+    "value": "{user} — {found}/12 · Has: {list} · Missing: {missing}",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgNoStars": {
+    "type": "text",
+    "label": "Chat message — NoStars",
+    "value": "@{user} has no stars yet!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgWho": {
+    "type": "text",
+    "label": "Chat message — Who ({star} {list})",
+    "value": "{star} is owned by: {list}. Ask with {trade} @name {id}",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgWhoNone": {
+    "type": "text",
+    "label": "Chat message — Who: nobody",
+    "value": "@{user} nobody has {star} yet!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgWhoUsage": {
+    "type": "text",
+    "label": "Chat message — Who: usage",
+    "value": "@{user} usage: {who} 7 (who owns star #7)",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgReveal": {
+    "type": "text",
+    "label": "Chat message — Reveal",
+    "value": "{user} found {star} ({rarity})! {found}/12",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgCooldown": {
+    "type": "text",
+    "label": "Chat message — Cooldown",
+    "value": "@{user} please wait {sec}s.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgNotEnough": {
+    "type": "text",
+    "label": "Chat message — NotEnough",
+    "value": "@{user} you need {need}x {star} for that.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeUsage": {
+    "type": "text",
+    "label": "Chat message — TradeUsage",
+    "value": "@{user} {trade} @name 7 → ask @name for star #7 (one of your spare copies is offered back) · {trade} 3 7 → offer #3 for #7 to anyone. Don't know who has it? {who} 7",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeOffer": {
+    "type": "text",
+    "label": "Chat message — TradeOffer",
+    "value": "{user} offers {give} for {want}{target}. Type {accept} to accept or {decline} to refuse!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeDone": {
+    "type": "text",
+    "label": "Chat message — TradeDone",
+    "value": "Trade done! {other} gave {give} to {user} for {want}.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeFailed": {
+    "type": "text",
+    "label": "Chat message — TradeFailed",
+    "value": "@{user} this trade is no longer possible.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeCancelled": {
+    "type": "text",
+    "label": "Chat message — TradeCancelled",
+    "value": "@{user} your trade offer was cancelled.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeDeclined": {
+    "type": "text",
+    "label": "Chat message — TradeDeclined",
+    "value": "@{user} declined the trade.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeMissing": {
+    "type": "text",
+    "label": "Chat message — Trade: target lacks the star",
+    "value": "@{user} {target} doesn't have {star}. Check who does with {who}",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTradeNothing": {
+    "type": "text",
+    "label": "Chat message — Trade: no spare to offer",
+    "value": "@{user} you have no spare copy to offer yet (you need a star twice). Open more boxes, or choose yourself: {trade} 3 7",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgGiftUsage": {
+    "type": "text",
+    "label": "Chat message — Gift: usage",
+    "value": "@{user} usage: {gift} @name 3 (give one star #3 to @name)",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgGiftDone": {
+    "type": "text",
+    "label": "Chat message — Gift done",
+    "value": "{user} gave {star} to {target}!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgNoOffer": {
+    "type": "text",
+    "label": "Chat message — NoOffer",
+    "value": "@{user} no trade offer for you right now. Make one: {trade} @name 7",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgBetUsage": {
+    "type": "text",
+    "label": "Chat message — BetUsage",
+    "value": "@{user} usage: {cmd} 3 (bet one copy of star #3)",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgBetWin": {
+    "type": "text",
+    "label": "Chat message — BetWin",
+    "value": "{user} bet {star} and WON {n} box(es)!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgBetLose": {
+    "type": "text",
+    "label": "Chat message — BetLose",
+    "value": "{user} bet {star} and lost it…",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgFuseUsage": {
+    "type": "text",
+    "label": "Chat message — FuseUsage",
+    "value": "@{user} {fuse} → uses {n} copies of your most duplicated star to get 1 random star of the next rarity. {fuse} 3 → choose star #3 (you need {need}, you keep 1). Rainbow stars can't be fused.",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgFuseNone": {
+    "type": "text",
+    "label": "Chat message — Fuse: not enough copies ({need} {best})",
+    "value": "@{user} to fuse you need {need} copies of the same star (you keep 1). Your most copies: {best}. Open more boxes!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgTop": {
+    "type": "text",
+    "label": "Chat message — Top",
+    "value": "Top collectors: {list}",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHappyStart": {
+    "type": "text",
+    "label": "Chat message — HappyStart",
+    "value": "HAPPY HOUR! {effect} for {min} minutes. Type {open}!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgHappyEnd": {
+    "type": "text",
+    "label": "Chat message — HappyEnd",
+    "value": "Happy hour is over. Thanks for playing!",
+    "group": "8. Chat bot & reminders"
+  },
+  "msgGoalReached": {
+    "type": "text",
+    "label": "Chat message — GoalReached",
+    "value": "COMMUNITY GOAL REACHED: {goal}!",
+    "group": "8. Chat bot & reminders"
+  },
+  "position": {
+    "type": "dropdown",
+    "label": "Position (a corner keeps the game visible; Center = big show moments only)",
+    "value": "bottom-right",
+    "options": {
+      "center": "Center",
+      "bottom-left": "Bottom left",
+      "bottom-right": "Bottom right",
+      "top-left": "Top left",
+      "top-right": "Top right"
+    },
+    "group": "9. Look"
+  },
+  "scale": {
+    "type": "slider",
+    "label": "Size (%) — 55% ≈ a standard alert in a corner",
+    "value": 55,
+    "min": 40,
+    "max": 160,
+    "step": 5,
+    "group": "9. Look"
+  },
+  "displaySeconds": {
+    "type": "number",
+    "label": "Display time (sec)",
+    "value": 4,
+    "min": 1,
+    "max": 20,
+    "step": 0.5,
+    "group": "9. Look"
+  },
+  "showCollectionAfterReveal": {
+    "type": "checkbox",
+    "label": "Show the viewer's collection after a reveal",
+    "value": true,
+    "group": "9. Look"
+  },
+  "fullAnimFrom": {
+    "type": "dropdown",
+    "label": "Full box animation for",
+    "value": "all",
+    "options": {
+      "all": "Every box",
+      "rare": "Rare and above (commons go to the compact feed)",
+      "epic": "Epic and above",
+      "legendary": "Legendary and rainbow only"
+    },
+    "group": "9. Look"
+  },
+  "feedQueueAt": {
+    "type": "number",
+    "label": "Send boxes to the compact feed when this many animations are already playing or waiting (legendary & rainbow always get the full animation)",
+    "value": 1,
+    "min": 1,
+    "max": 50,
+    "step": 1,
+    "group": "9. Look"
+  },
+  "feedSeconds": {
+    "type": "number",
+    "label": "Compact feed: seconds each line stays",
+    "value": 6,
+    "min": 2,
+    "max": 30,
+    "step": 1,
+    "group": "9. Look"
+  },
+  "feedMax": {
+    "type": "number",
+    "label": "Compact feed: max lines on screen",
+    "value": 4,
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "group": "9. Look"
+  },
+  "showIds": {
+    "type": "checkbox",
+    "label": "Show star numbers (IDs for trading)",
+    "value": true,
+    "group": "9. Look"
+  },
+  "fontName": {
+    "type": "googleFont",
+    "label": "Font",
+    "value": "Space Grotesk",
+    "group": "9. Look"
+  },
+  "textColor": {
+    "type": "colorpicker",
+    "label": "Text color",
+    "value": "#ffffff",
+    "group": "9. Look"
+  },
+  "showPanel": {
+    "type": "checkbox",
+    "label": "Show background card",
+    "value": true,
+    "group": "9. Look"
+  },
+  "panelColor": {
+    "type": "colorpicker",
+    "label": "Card color",
+    "value": "rgba(14,14,28,0.82)",
+    "group": "9. Look"
+  },
+  "boxColor": {
+    "type": "colorpicker",
+    "label": "Box color",
+    "value": "#6c5cff",
+    "group": "9. Look"
+  },
+  "ribbonColor": {
+    "type": "colorpicker",
+    "label": "Ribbon / accent color",
+    "value": "#ff6b5c",
+    "group": "9. Look"
+  },
+  "showBow": {
+    "type": "checkbox",
+    "label": "Show bow on the lid",
+    "value": true,
+    "group": "9. Look"
+  },
+  "boxPattern": {
+    "type": "dropdown",
+    "label": "Box texture",
+    "value": "none",
+    "options": {
+      "none": "Plain",
+      "dots": "Dots",
+      "stripes": "Stripes",
+      "stars": "Little stars",
+      "custom": "Custom image"
+    },
+    "group": "9. Look"
+  },
+  "boxPatternOpacity": {
+    "type": "slider",
+    "label": "Texture opacity (%)",
+    "value": 25,
+    "min": 5,
+    "max": 100,
+    "step": 5,
+    "group": "9. Look"
+  },
+  "boxTexture": {
+    "type": "image-input",
+    "label": "Custom box texture image (front face)",
+    "value": "",
+    "group": "9. Look"
+  },
+  "textOpened": {
+    "type": "text",
+    "label": "After username",
+    "value": "opened a box!",
+    "group": "10. On-screen texts"
+  },
+  "textNew": {
+    "type": "text",
+    "label": "New star badge",
+    "value": "New!",
+    "group": "10. On-screen texts"
+  },
+  "textDuplicate": {
+    "type": "text",
+    "label": "Duplicate badge",
+    "value": "Duplicate",
+    "group": "10. On-screen texts"
+  },
+  "textRainbow": {
+    "type": "text",
+    "label": "Rainbow variant name",
+    "value": "Rainbow",
+    "group": "10. On-screen texts"
+  },
+  "textComplete": {
+    "type": "text",
+    "label": "Collection complete banner",
+    "value": "COLLECTION COMPLETE!",
+    "group": "10. On-screen texts"
+  },
+  "textRainbowMaster": {
+    "type": "text",
+    "label": "All 12 rainbows banner",
+    "value": "RAINBOW MASTER!",
+    "group": "10. On-screen texts"
+  },
+  "textCollection": {
+    "type": "text",
+    "label": "Collection view title",
+    "value": "Star collection",
+    "group": "10. On-screen texts"
+  },
+  "textOffers": {
+    "type": "text",
+    "label": "Trade banner verb",
+    "value": "offers",
+    "group": "10. On-screen texts"
+  },
+  "textTradeDone": {
+    "type": "text",
+    "label": "Trade title",
+    "value": "Trade complete!",
+    "group": "10. On-screen texts"
+  },
+  "textGiftDone": {
+    "type": "text",
+    "label": "Gift title",
+    "value": "Gift!",
+    "group": "10. On-screen texts"
+  },
+  "textFused": {
+    "type": "text",
+    "label": "Fusion ({n} {star})",
+    "value": "fused {n}x {star}!",
+    "group": "10. On-screen texts"
+  },
+  "textFusion": {
+    "type": "text",
+    "label": "Fusion badge",
+    "value": "Fusion",
+    "group": "10. On-screen texts"
+  },
+  "textNone": {
+    "type": "text",
+    "label": "Word for \"none\" in chat lists",
+    "value": "none",
+    "group": "10. On-screen texts"
+  },
+  "textGuaranteed": {
+    "type": "text",
+    "label": "Bad-luck guarantee badge",
+    "value": "Guaranteed!",
+    "group": "10. On-screen texts"
+  },
+  "textTop": {
+    "type": "text",
+    "label": "Leaderboard title",
+    "value": "Top collectors",
+    "group": "10. On-screen texts"
+  },
+  "textFirstComplete": {
+    "type": "text",
+    "label": "First complete collection tag",
+    "value": "First to complete",
+    "group": "10. On-screen texts"
+  },
+  "textGoal": {
+    "type": "text",
+    "label": "Goal bar title",
+    "value": "Community goal",
+    "group": "10. On-screen texts"
+  },
+  "textGoalUnit": {
+    "type": "text",
+    "label": "Goal bar unit",
+    "value": "boxes",
+    "group": "10. On-screen texts"
+  },
+  "textGoalReached": {
+    "type": "text",
+    "label": "Goal reached banner",
+    "value": "GOAL REACHED!",
+    "group": "10. On-screen texts"
+  },
+  "textHappy": {
+    "type": "text",
+    "label": "Happy hour title",
+    "value": "HAPPY HOUR",
+    "group": "10. On-screen texts"
+  },
+  "textHappyBoxes": {
+    "type": "text",
+    "label": "Happy hour: boxes effect",
+    "value": "x2 boxes",
+    "group": "10. On-screen texts"
+  },
+  "textHappyRainbow": {
+    "type": "text",
+    "label": "Happy hour: rainbow effect",
+    "value": "rainbow x{m}",
+    "group": "10. On-screen texts"
+  },
+  "textLast": {
+    "type": "text",
+    "label": "Showcase: last",
+    "value": "Last pull",
+    "group": "10. On-screen texts"
+  },
+  "textBest": {
+    "type": "text",
+    "label": "Showcase: best",
+    "value": "Best of the stream",
+    "group": "10. On-screen texts"
+  },
+  "textBets": {
+    "type": "text",
+    "label": "Bet: verb",
+    "value": "bets",
+    "group": "10. On-screen texts"
+  },
+  "textBetWin": {
+    "type": "text",
+    "label": "Bet won",
+    "value": "WIN! +{n} box",
+    "group": "10. On-screen texts"
+  },
+  "textBetLose": {
+    "type": "text",
+    "label": "Bet lost",
+    "value": "Lost…",
+    "group": "10. On-screen texts"
+  },
+  "soundOpen": {
+    "type": "sound-input",
+    "label": "Sound: Box drops",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "soundReveal": {
+    "type": "sound-input",
+    "label": "Sound: Reveal / bet won",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "soundLegendary": {
+    "type": "sound-input",
+    "label": "Sound: Legendary, rainbow, collection complete",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "soundTrade": {
+    "type": "sound-input",
+    "label": "Sound: Trade",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "soundBet": {
+    "type": "sound-input",
+    "label": "Sound: Bet spinning",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "soundLose": {
+    "type": "sound-input",
+    "label": "Sound: Bet lost",
+    "value": "",
+    "group": "11. Sounds"
+  },
+  "volume": {
+    "type": "slider",
+    "label": "Volume",
+    "value": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "11. Sounds"
+  },
+  "testOpen": {
+    "type": "button",
+    "label": "Test: open a box",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testRainbow": {
+    "type": "button",
+    "label": "Test: open a rainbow box",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testInventory": {
+    "type": "button",
+    "label": "Test: show a collection",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testReminder": {
+    "type": "button",
+    "label": "Test: reminder",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testTop": {
+    "type": "button",
+    "label": "Test: leaderboard",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testGoal": {
+    "type": "button",
+    "label": "Test: reach the community goal",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testHappy": {
+    "type": "button",
+    "label": "Test: start a happy hour",
+    "value": "",
+    "group": "12. Test"
+  },
+  "testResetAll": {
+    "type": "button",
+    "label": "Reset ALL collections",
+    "value": "",
+    "group": "12. Test"
+  }
+}

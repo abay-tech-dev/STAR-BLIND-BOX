@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Blind Box — Simulator</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0b14;color:#e8e8f0;font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid #222238;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+header b{font-size:16px} header span{opacity:.6;font-size:13px}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr) 300px;gap:16px;padding:16px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+.panel{display:flex;flex-direction:column;gap:8px}
+.panel h3{margin:10px 0 0;font-size:12px;letter-spacing:.06em;opacity:.55;font-weight:600}
+input[type=text]{background:#15152a;border:1px solid #2c2c4a;color:#fff;border-radius:8px;padding:9px 10px;font-size:14px;width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{background:#24243f;color:#fff;border:0;border-radius:8px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:ui-monospace,monospace}
+button.p{background:#6c5cff} button.c{background:#ff6b5c}
+button:focus-visible{outline:2px solid #fff}
+.who{display:flex;gap:6px}.who button{flex:1;font-family:inherit}.who button.on{background:#6c5cff}
+label{font-size:13px;display:flex;gap:6px;align-items:center}
+.hint{font-size:12px;opacity:.55}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#1d2b3a,#2a1d3a 60%,#3a2a1d)}
+.screen::after{content:'game / webcam';position:absolute;left:16px;top:12px;font-size:12px;opacity:.35}
+.inner{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.chat{background:#11111f;border-radius:12px;display:flex;flex-direction:column;height:min(70vh,620px)}
+.chat h3{margin:0;padding:12px 14px;border-bottom:1px solid #222238;font-size:13px}
+#chatlog{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+#chatlog .m b{color:#9b8cff} #chatlog .bot b{color:#3ddc97} #chatlog .bot{background:#15241f;border-radius:6px;padding:4px 6px}
+.chat form{display:flex;gap:6px;padding:10px;border-top:1px solid #222238}
+
+.guide{margin-top:14px;background:#11111f;border-radius:12px;padding:6px 18px 14px}
+.guide h2{font-size:15px;margin:12px 0 6px}
+.guide p{margin:4px 0 8px;opacity:.85}
+.guide code{background:#24243f;border-radius:5px;padding:1px 6px;font-size:12.5px}
+.guide .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px}
+button small{display:block;font-family:system-ui;font-weight:500;opacity:.7;font-size:11px}
+</style>
+<style>
+/*BODY*/
+
+/*ENDBODY*/
+
+#vs-root {
+  --font: 'Space Grotesk', sans-serif;
+  --text: #ffffff;
+  --panel: rgba(14, 14, 28, 0.82);
+  --box: #6c5cff;
+  --ribbon: #ff6b5c;
+  --tier: #b8b8c8;
+  --scale: 1;
+  position: absolute; inset: 0;
+  font-family: var(--font);
+  color: var(--text);
+  pointer-events: none;
+}
+
+#vs-stage {
+  position: absolute; inset: 0;
+  display: flex; padding: 40px;
+}
+#vs-stage.pos-center       { align-items: center;     justify-content: center; }
+#vs-stage.pos-bottom-left  { align-items: flex-end;   justify-content: flex-start; }
+#vs-stage.pos-bottom-right { align-items: flex-end;   justify-content: flex-end; }
+#vs-stage.pos-top-left     { align-items: flex-start; justify-content: flex-start; }
+#vs-stage.pos-top-right    { align-items: flex-start; justify-content: flex-end; }
+
+#vs-card {
+  position: relative;
+  width: 520px; min-height: 560px;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 36px 28px 28px;
+  box-sizing: border-box;
+  background: var(--panel);
+  border-radius: 28px;
+  border: 2px solid color-mix(in srgb, var(--tier) 55%, transparent);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 40px color-mix(in srgb, var(--tier) 25%, transparent);
+  transition: opacity .35s ease, transform .35s ease;
+  overflow: hidden;
+}
+#vs-card.no-panel { background: transparent; border-color: transparent; box-shadow: none; }
+#vs-card.vs-hidden { opacity: 0; transform: scale(.85); }
+#vs-card.vs-gone { display: none; }
+#vs-card.mode-inventory { min-height: 0; }
+#vs-card.mode-inventory .vs-box,
+#vs-card.mode-trade .vs-box,
+#vs-card.mode-bet .vs-box,
+#vs-card.mode-top .vs-box { display: none; }
+#vs-card.mode-top { min-height: 0; }
+#vs-card.mode-top .vs-caption { order: -1; margin-top: 0; }
+#vs-card.mode-trade, #vs-card.mode-bet, #vs-card.mode-inventory { min-height: 0; }
+#vs-card.no-bow .b-bowg { display: none; }
+
+/* ---------- Box ---------- */
+.vs-box {
+  position: relative; width: 260px; height: 260px; margin-top: 150px;
+  transform-origin: 50% 100%;
+}
+.vs-box.drop  { animation: vs-drop .55s cubic-bezier(.2,1.4,.4,1) both; }
+.vs-box.shake { animation: vs-shake .3s ease-in-out infinite; }
+.vs-back, .vs-front, .vs-lid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vs-back  { z-index: 1; }
+.vs-front { z-index: 3; filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+.vs-lid   { z-index: 4; transform-origin: 30% 35%; }
+.b-in    { fill: color-mix(in srgb, var(--box) 30%, #000); }
+.b-front { fill: var(--box); }
+.b-side  { fill: color-mix(in srgb, var(--box) 62%, #000); }
+.l-top   { fill: color-mix(in srgb, var(--box) 70%, #fff); }
+.l-front { fill: color-mix(in srgb, var(--box) 88%, #fff); }
+.l-side  { fill: color-mix(in srgb, var(--box) 75%, #000); }
+.b-rib, .b-bow { fill: var(--ribbon); }
+.b-rib-side { fill: color-mix(in srgb, var(--ribbon) 70%, #000); }
+.b-knot  { fill: color-mix(in srgb, var(--ribbon) 75%, #000); }
+.b-q { font: 700 56px var(--font); fill: #fff; stroke: rgba(0,0,0,.25); stroke-width: 2; paint-order: stroke; }
+.vs-box.open .vs-lid { animation: vs-lid .7s cubic-bezier(.3,1.2,.5,1) forwards; }
+
+/* ---------- Burst + rays (centrés au-dessus de la boîte, là où l'étoile arrive) ---------- */
+.vs-burst {
+  position: absolute; left: 120px; top: -60px; width: 420px; height: 420px;
+  margin: -210px 0 0 -210px; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 85%, #fff) 0%, color-mix(in srgb, var(--tier) 40%, transparent) 35%, transparent 70%);
+  opacity: 0; transform: scale(.2);
+}
+.vs-burst.on { animation: vs-burst 1s ease-out forwards; }
+.vs-rays {
+  position: absolute; left: 120px; top: -60px; width: 620px; height: 620px;
+  margin: -310px 0 0 -310px; opacity: 0; z-index: 0;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--tier) 35%, transparent) 0deg 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 65%);
+          mask: radial-gradient(circle, #000 0%, transparent 65%);
+}
+.vs-rays.on { animation: vs-rays-in .6s ease-out forwards, vs-spin 12s linear infinite; }
+
+/* ---------- Prize : part de l'intérieur de la boîte et monte ---------- */
+.vs-prize {
+  position: absolute; z-index: 2;
+  left: 35px; top: 100px; width: 170px; height: 170px;
+  transform: translateY(0) scale(.5);
+}
+.vs-prize.on { animation: vs-rise 1.7s linear forwards, vs-float 2.4s 1.7s ease-in-out infinite; }
+.vs-prize svg, .vs-prize img { width: 100%; height: 100%; object-fit: contain; }
+.vs-prize svg { filter: drop-shadow(0 0 22px var(--prize-glow, #fff)); overflow: visible; }
+
+/* ---------- Caption ---------- */
+.vs-caption { text-align: center; margin-top: 24px; opacity: 0; transform: translateY(12px); transition: all .4s ease; }
+.vs-caption.on { opacity: 1; transform: none; }
+.vs-user  { font-size: 26px; font-weight: 600; opacity: .9; }
+.vs-title { font-size: 38px; font-weight: 700; line-height: 1.1; margin-top: 6px; }
+.vs-meta  { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.vs-pill {
+  font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tier) 22%, transparent);
+  border: 1.5px solid var(--tier); color: var(--tier);
+}
+.vs-pill.new { background: var(--ribbon); border-color: var(--ribbon); color: #fff; }
+.vs-pill.dup { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.35); color: rgba(255,255,255,.8); }
+
+/* ---------- Collection slots ---------- */
+.vs-slots {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px;
+  margin-top: 22px; width: 100%;
+  opacity: 0; transition: opacity .4s ease;
+}
+.vs-slots.on { opacity: 1; }
+.vs-slot { aspect-ratio: 1; position: relative; min-width: 0; }
+.vs-slot svg, .vs-slot img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+.vs-slot.missing { opacity: .28; }
+.vs-slot.missing img { filter: grayscale(1) brightness(.6); }
+.vs-slot.fresh { animation: vs-pulse .9s ease-in-out infinite; }
+.vs-slot .vs-count {
+  position: absolute; right: -4px; bottom: -4px;
+  font-size: 13px; font-weight: 700; background: rgba(0,0,0,.7);
+  border-radius: 8px; padding: 1px 6px;
+}
+.vs-progress { grid-column: 1 / -1; text-align: center; font-size: 18px; font-weight: 600; opacity: .8; margin-top: 4px; }
+
+/* ---------- Complete banner ---------- */
+.vs-complete {
+  position: absolute; left: 0; right: 0; top: 18px; text-align: center;
+  font-size: 30px; font-weight: 700; letter-spacing: .06em;
+  color: #fff; text-shadow: 0 0 18px var(--ribbon);
+  opacity: 0; transform: scale(.6);
+}
+.vs-complete.on { animation: vs-pop .7s cubic-bezier(.2,1.6,.4,1) forwards; }
+
+/* ---------- Rainbow variant ---------- */
+.rainbow svg, svg.rainbow { animation: vs-hue 2.5s linear infinite; }
+#vs-card.is-rainbow .vs-burst { background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.4) 30%, transparent 70%); }
+#vs-card.is-rainbow .vs-rays { background: repeating-conic-gradient(#ff4d5e55 0 8deg, transparent 8deg 16deg, #ffd84d55 16deg 24deg, transparent 24deg 32deg, #4dc3ff55 32deg 40deg, transparent 40deg 48deg, #b05cff55 48deg 56deg, transparent 56deg 64deg); }
+.vs-pill.rb { color: #fff; border-color: transparent;
+  background: linear-gradient(90deg, #ff4d5e, #ff8a3d, #ffd84d, #3ddc97, #4dc3ff, #b05cff); }
+
+/* ---------- Slots : ID + marqueur rainbow ---------- */
+.vs-slot .vs-id {
+  position: absolute; left: -2px; top: -4px; font-size: 12px; font-weight: 700; opacity: .75;
+}
+.vs-slot .vs-rbdot {
+  position: absolute; right: -2px; top: -3px; width: 12px; height: 12px; border-radius: 50%;
+  background: conic-gradient(#ff4d5e, #ffd84d, #3ddc97, #4dc3ff, #b05cff, #ff4d5e);
+  box-shadow: 0 0 6px rgba(255,255,255,.6);
+}
+
+/* ---------- Échange / pari ---------- */
+.vs-duo { display: none; width: 100%; align-items: center; justify-content: center; gap: 16px; margin-top: 8px; }
+#vs-card.mode-trade .vs-duo, #vs-card.mode-bet .vs-duo { display: flex; }
+.vs-item { width: 180px; text-align: center; }
+.vs-item .st { width: 130px; height: 130px; margin: 0 auto 8px; }
+.vs-item .st svg, .vs-item .st img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+.vs-item .who { font-size: 20px; font-weight: 600; opacity: .9; }
+.vs-item .what { font-size: 16px; opacity: .7; }
+.vs-arrow { font-size: 46px; font-weight: 700; color: var(--ribbon); }
+.vs-item.in { animation: vs-pop .6s cubic-bezier(.2,1.6,.4,1) both; opacity: 0; transform: scale(.4); }
+.vs-item.in:last-child { animation-delay: .25s; }
+.vs-duo.swap .vs-item:first-child .st { animation: vs-swapL .8s ease-in-out; }
+.vs-duo.swap .vs-item:last-child .st  { animation: vs-swapR .8s ease-in-out; }
+.st.spin { animation: vs-spinY .45s linear infinite; }
+.st.won  { animation: vs-win .7s cubic-bezier(.2,1.6,.4,1) forwards; filter: drop-shadow(0 0 24px #3ddc97); }
+.st.lost { animation: vs-lost .7s ease-in forwards; }
+.vs-title.win  { color: #3ddc97; }
+.vs-title.lose { color: #ff4d5e; }
+
+/* ---------- Classement ---------- */
+.vs-list { display: none; width: 100%; margin-top: 14px; }
+#vs-card.mode-top .vs-list { display: block; }
+.vs-row {
+  display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 14px; margin-bottom: 8px;
+  background: rgba(255,255,255,.05); font-size: 22px;
+  opacity: 0; transform: translateX(-20px); animation: vs-slide .45s ease forwards;
+}
+.vs-row .rk { font-weight: 700; font-size: 26px; text-align: center; opacity: .8; }
+.vs-row:nth-child(1) .rk { color: #ffc531; opacity: 1; }
+.vs-row:nth-child(2) .rk { color: #d6dbe6; opacity: 1; }
+.vs-row:nth-child(3) .rk { color: #e39b6a; opacity: 1; }
+.vs-row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-row .nm small { display: block; font-size: 14px; font-weight: 600; color: var(--ribbon); }
+.vs-row .sc { font-weight: 700; white-space: nowrap; }
+.vs-row .sc em { font-style: normal; font-size: 16px; opacity: .75; margin-left: 8px; }
+
+/* ---------- HUD permanent ---------- */
+#vs-hud {
+  position: absolute; width: 340px; display: flex; flex-direction: column; gap: 10px;
+  transform: scale(var(--hud-scale, 1));
+}
+#vs-hud.hud-top-left     { left: 30px;  top: 30px;    transform-origin: 0 0; }
+#vs-hud.hud-top-right    { right: 30px; top: 30px;    transform-origin: 100% 0; }
+#vs-hud.hud-bottom-left  { left: 30px;  bottom: 30px; transform-origin: 0 100%; flex-direction: column-reverse; }
+#vs-hud.hud-bottom-right { right: 30px; bottom: 30px; transform-origin: 100% 100%; flex-direction: column-reverse; }
+.hud-box {
+  background: var(--panel); border-radius: 16px; padding: 12px 16px;
+  border: 1.5px solid rgba(255,255,255,.08);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.hud-box.vs-hidden { display: none; }
+.hud-happy {
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 700; font-size: 20px; letter-spacing: .04em;
+  border-color: var(--ribbon); color: #fff;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ribbon) 70%, transparent), var(--panel));
+  animation: vs-glow 1.6s ease-in-out infinite;
+}
+.hh-title { font-size: 17px; line-height: 1.2; }
+.hh-time { font-variant-numeric: tabular-nums; margin-left: 10px; }
+.hg-text { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.hg-bar { height: 14px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.hg-bar i { display: block; height: 100%; width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, var(--box), var(--ribbon)); transition: width .8s cubic-bezier(.2,1,.3,1); }
+.hg-num { font-size: 14px; opacity: .75; margin-top: 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.hud-goal.reached { animation: vs-glow 1s ease-in-out 4; border-color: var(--ribbon); }
+.hs-row { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.hs-row + .hs-row { margin-top: 8px; }
+.hs-row:empty { display: none; }
+.hs-row .mini { width: 34px; height: 34px; flex: none; }
+.hs-row .mini svg, .hs-row .mini img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+.hs-row .lb { font-size: 12px; opacity: .6; font-weight: 600; }
+.hs-row .tx { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Bannière (rappels, offres d'échange) ---------- */
+#vs-banner {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  max-width: 80%; text-align: center;
+  font-size: 26px; font-weight: 600; padding: 14px 26px; border-radius: 999px;
+  background: var(--panel); border: 2px solid var(--ribbon);
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  transition: opacity .4s ease, transform .4s ease;
+}
+#vs-banner.at-bottom { bottom: 40px; }
+#vs-banner.at-top { top: 40px; }
+#vs-banner.vs-hidden { opacity: 0; transform: translateX(-50%) translateY(20px); }
+#vs-banner b { color: var(--ribbon); }
+
+/* ---------- Mode rapide (file d'attente chargée) ---------- */
+#vs-card.fast .vs-prize.on { animation-duration: .9s, 2.4s; animation-delay: 0s, .9s; }
+
+/* ---------- Toast (debug / info) ---------- */
+#vs-toast {
+  position: absolute; left: 50%; top: 30px; transform: translateX(-50%);
+  background: rgba(0,0,0,.8); color: #fff; font-size: 18px; padding: 10px 18px; border-radius: 12px;
+  transition: opacity .3s;
+}
+#vs-toast.vs-hidden { opacity: 0; }
+
+/* ---------- Keyframes ---------- */
+@keyframes vs-drop   { from { transform: translateY(-260px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes vs-shake  { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes vs-lid    { 30% { transform: translateY(-40px) rotate(-8deg); opacity: 1; } to { transform: translate(-110px, -150px) rotate(-40deg); opacity: 0; } }
+@keyframes vs-burst  { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: .55; transform: scale(1); } }
+@keyframes vs-rays-in{ to { opacity: 1; } }
+@keyframes vs-spin   { to { transform: rotate(360deg); } }
+@keyframes vs-pop    { to { opacity: 1; transform: none; } }
+@keyframes vs-rise {
+  0%   { transform: translateY(0) scale(.5); animation-timing-function: ease-out; }
+  30%  { transform: translateY(-100px) scale(.6); }               /* la pointe sort de la boîte */
+  45%  { transform: translateY(-90px) scale(.6); animation-timing-function: cubic-bezier(.2,1.3,.4,1); }  /* petit temps de suspense */
+  100% { transform: translateY(-245px) scale(1); }                 /* elle jaillit */
+}
+@keyframes vs-float  { 0%,100% { transform: translateY(-245px); } 50% { transform: translateY(-257px); } }
+@keyframes vs-hue    { to { filter: hue-rotate(360deg); } }
+@keyframes vs-spinY  { to { transform: rotateY(360deg); } }
+@keyframes vs-win    { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1.15); } }
+@keyframes vs-lost   { to { transform: scale(.3) rotate(25deg); opacity: 0; filter: grayscale(1); } }
+@keyframes vs-swapL  { 50% { transform: translateX(110px) scale(.8); } }
+@keyframes vs-swapR  { 50% { transform: translateX(-110px) scale(.8); } }
+@keyframes vs-slide  { to { opacity: 1; transform: none; } }
+@keyframes vs-glow   { 0%,100% { box-shadow: 0 0 0 rgba(0,0,0,0); } 50% { box-shadow: 0 0 24px var(--ribbon); } }
+@keyframes vs-pulse  { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+/* ---------- v0.5 : fusion, cadeau, mini-étoiles dans la bannière ---------- */
+.vs-fuse { position: absolute; left: 75px; top: -130px; width: 70px; height: 70px; z-index: 5; pointer-events: none; }
+.vs-fuse .fs { position: absolute; inset: 0; opacity: 0; transform: translateX(var(--dx)) scale(.4); }
+.vs-fuse .fs svg, .vs-fuse .fs img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+.vs-fuse.on .fs { animation: vs-fuse-in 1.5s cubic-bezier(.5,0,.6,1) var(--d) forwards; }
+@keyframes vs-fuse-in {
+  0%   { opacity: 0; transform: translateX(var(--dx)) scale(.4); }
+  25%  { opacity: 1; transform: translateX(var(--dx)) scale(1); }
+  55%  { opacity: 1; transform: translateX(var(--dx)) scale(1) rotate(20deg); }
+  100% { opacity: 0; transform: translate(0, 200px) scale(.3) rotate(140deg); }
+}
+.vs-pill.fz { background: color-mix(in srgb, var(--box) 35%, transparent); border-color: var(--box); color: #fff; }
+.vs-duo.gift .vs-item:first-child .st { animation: vs-giftfly .7s ease-in forwards; }
+@keyframes vs-giftfly { to { transform: translateX(200px) scale(.6); opacity: 0; } }
+.bn-st { display: inline-block; width: 32px; height: 32px; vertical-align: -8px; margin: 0 4px; }
+.bn-st svg, .bn-st img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+
+/* ---------- v0.5b : affichage discret dans un coin + fil compact ---------- */
+#vs-col { display: flex; flex-direction: column; gap: 14px; zoom: var(--scale); }
+.pos-bottom-left #vs-col, .pos-bottom-right #vs-col { flex-direction: column; }
+.pos-top-left #vs-col, .pos-top-right #vs-col { flex-direction: column-reverse; }
+.pos-bottom-right #vs-col, .pos-top-right #vs-col { align-items: flex-end; }
+.pos-bottom-left #vs-col, .pos-top-left #vs-col { align-items: flex-start; }
+.pos-center #vs-col { align-items: center; }
+#vs-feed { display: flex; flex-direction: column; gap: 8px; width: 460px; }
+.pos-top-left #vs-feed, .pos-top-right #vs-feed { flex-direction: column-reverse; }
+.vs-row-f {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 14px 8px 10px; border-radius: 16px;
+  background: var(--panel); border: 2px solid color-mix(in srgb, var(--tier) 60%, transparent);
+  font-size: 22px; font-weight: 600;
+  animation: vs-feed-in .35s cubic-bezier(.2,1.4,.4,1) both;
+  transition: opacity .5s ease, transform .5s ease;
+}
+.vs-row-f.out { opacity: 0; transform: translateX(30px); }
+.vs-row-f .mini { width: 44px; height: 44px; flex: none; }
+.vs-row-f .mini svg, .vs-row-f .mini img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+.vs-row-f .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-row-f .tx b { color: var(--tier); }
+.vs-row-f .tg { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; background: var(--ribbon); color: #fff; flex: none; }
+@keyframes vs-feed-in { from { opacity: 0; transform: translateX(40px) scale(.9); } to { opacity: 1; transform: none; } }
+#vs-banner { font-size: 21px; padding: 10px 22px; }
+
+</style></head>
+<body>
+<header><b>Star Blind Box</b><span>StreamElements widget simulator · Vantra Studio · v0.5 — the bot replies are simulated in the chat on the right</span></header>
+<div class="wrap">
+<div class="panel">
+  <h3>Speaking as</h3>
+  <div class="who" id="who"></div>
+  <label><input id="mod" type="checkbox"> is moderator</label>
+  <h3>Setup for testing</h3>
+  <div class="row"><button class="c" onclick="fillAll()">Give 40 boxes to all 3 viewers<small>silent, so trades and fusions are possible</small></button></div>
+  <h3>Boxes &amp; collection</h3>
+  <div class="row"><button class="p" onclick="chat('!starbox')">!starbox</button><button onclick="chat('!stars')">!stars</button><button onclick="chat('!stars @'+other())">!stars @other</button></div>
+  <h3>Fusion</h3>
+  <div class="row"><button class="p" onclick="chat('!fuse')">!fuse<small>auto: most copies</small></button><button onclick="chat('!fuse 1')">!fuse 1<small>choose star #1</small></button></div>
+  <h3>Trading &amp; gifts</h3>
+  <div class="row"><button onclick="chat('!who '+pickWant())">!who #<small>who owns a star I miss</small></button><button class="p" onclick="chat('!trade @'+other()+' '+pickWant())">!trade @other #<small>ask other for a star</small></button></div>
+  <div class="row"><button onclick="chat('!trade 1 2')">!trade 1 2<small>open offer</small></button><button onclick="chat('!gift @'+other()+' '+pickSpare())">!gift @other #<small>give a spare</small></button></div>
+  <div class="row"><button onclick="chat('!accept')">!accept</button><button onclick="chat('!decline')">!decline</button><button onclick="chat('!trade cancel')">!trade cancel</button></div>
+  <p class="hint">Trade test: as PixelFox click "!trade @other #", then switch to NovaCat and click !accept.</p>
+  <h3>Betting</h3>
+  <div class="row"><button onclick="chat('!bet '+pickSpare())">!bet #<small>bet a spare copy</small></button><button onclick="chat('!top')">!top</button></div>
+  <h3>Help messages</h3>
+  <div class="row"><button onclick="chat('!starhelp')">!starhelp</button><button onclick="chat('!starhelp trade')">trade</button><button onclick="chat('!starhelp fuse')">fuse</button><button onclick="chat('!starhelp rainbow')">rainbow</button></div>
+  <h3>Stream events</h3>
+  <div class="row">
+    <button onclick="ev('follower-latest',{name:me()})">Follow</button>
+    <button onclick="ev('subscriber-latest',{name:me(),amount:1})">Sub</button>
+    <button onclick="ev('cheer-latest',{name:me(),amount:300})">300 bits</button>
+    <button onclick="ev('tip-latest',{name:me(),amount:10})">$10 tip</button>
+  </div>
+  <h3>Streamer</h3>
+  <div class="row"><button class="c" onclick="rush()">5 viewers at once</button><button onclick="btn('testRainbow')">Rainbow box</button></div>
+  <div class="row"><button onclick="chat('!happyhour 5',true)">!happyhour 5</button><button onclick="chat('!happyhour off',true)">off</button><button onclick="btn('testGoal')">Reach goal</button></div>
+  <div class="row"><button onclick="btn('testReminder')">Reminder</button><button onclick="chat('!resetstars all',true)">Reset all</button></div>
+</div>
+<div><div class="screen" id="screen"><div class="inner" id="inner"><div id="vs-root">
+  <div id="vs-stage">
+    <div id="vs-col">
+    <!-- fil compact : les ouvertures s'empilent en petites lignes quand ça s'enchaîne -->
+    <div id="vs-feed"></div>
+    <div id="vs-card" class="vs-hidden vs-gone">
+      <div class="vs-box">
+        <div class="vs-burst"></div>
+        <div class="vs-rays"></div>
+        <!-- fusion : les exemplaires plongent dans la boîte -->
+        <div class="vs-fuse"></div>
+        <!-- intérieur (derrière l'étoile) -->
+        <svg class="vs-back" viewBox="0 0 260 260">
+          <polygon class="b-in" points="30,110 70,85 230,85 190,110"/>
+        </svg>
+        <!-- l'étoile sort d'ici -->
+        <div class="vs-prize"></div>
+        <!-- face avant + côté (devant l'étoile) -->
+        <svg class="vs-front" viewBox="0 0 260 260">
+          <defs><pattern id="vs-pat" patternUnits="userSpaceOnUse" width="20" height="20"></pattern></defs>
+          <polygon class="b-side" points="190,110 230,85 230,225 190,250"/>
+          <rect class="b-front" x="30" y="110" width="160" height="140" rx="4"/>
+          <rect class="b-pat" x="30" y="110" width="160" height="140" rx="4" fill="url(#vs-pat)"/>
+          <rect class="b-rib" x="100" y="110" width="20" height="140"/>
+          <polygon class="b-rib-side" points="205,101 215,95 215,234 205,241"/>
+          <text class="b-q" x="110" y="200" text-anchor="middle">?</text>
+        </svg>
+        <!-- couvercle -->
+        <svg class="vs-lid" viewBox="0 0 260 260">
+          <polygon class="l-top" points="22,104 66,76 238,76 194,104"/>
+          <polygon class="b-pat" points="22,104 66,76 238,76 194,104" fill="url(#vs-pat)"/>
+          <polygon class="l-side" points="194,104 238,76 238,98 194,126"/>
+          <rect class="l-front" x="22" y="104" width="172" height="22" rx="3"/>
+          <polygon class="b-rib" points="100,104 120,104 164,76 144,76"/>
+          <rect class="b-rib" x="100" y="104" width="20" height="22"/>
+          <g class="b-bowg">
+            <ellipse class="b-bow" cx="118" cy="80" rx="17" ry="10" transform="rotate(-18 118 80)"/>
+            <ellipse class="b-bow" cx="146" cy="80" rx="17" ry="10" transform="rotate(18 146 80)"/>
+            <circle class="b-knot" cx="132" cy="86" r="7"/>
+          </g>
+        </svg>
+      </div>
+      <!-- échange / pari -->
+      <div class="vs-duo"></div>
+      <!-- classement -->
+      <div class="vs-list"></div>
+      <div class="vs-caption">
+        <div class="vs-user"></div>
+        <div class="vs-title"></div>
+        <div class="vs-meta"></div>
+      </div>
+      <div class="vs-slots"></div>
+      <div class="vs-complete"></div>
+    </div>
+    </div>
+    <!-- HUD permanent : happy hour, objectif communautaire, vitrine -->
+    <div id="vs-hud">
+      <div class="hud-box hud-happy vs-hidden"><span class="hh-title"></span><span class="hh-time"></span></div>
+      <div class="hud-box hud-goal vs-hidden">
+        <div class="hg-text"></div>
+        <div class="hg-bar"><i></i></div>
+        <div class="hg-num"></div>
+      </div>
+      <div class="hud-box hud-show vs-hidden">
+        <div class="hs-row hs-last"></div>
+        <div class="hs-row hs-best"></div>
+      </div>
+    </div>
+    <div id="vs-banner" class="vs-hidden"></div>
+    <div id="vs-toast" class="vs-hidden"></div>
+  </div>
+</div>
+</div></div><div class="guide">
+<h2>How the game works</h2>
+<div class="g">
+<div><b>Collect 12 stars.</b><p>Viewers get mystery boxes with <code>!starbox</code> (cooldown) and from follows, subs, bits, tips and channel points. Each box gives 1 random star. Collections are saved from one stream to the next.</p></div>
+<div><b>Rarity.</b><p>Each star is Common, Rare, Epic or Legendary. Rarer stars drop less often and get a longer, bigger reveal. After 15 boxes without an Epic, one is guaranteed.</p></div>
+<div><b>Rainbow ✦ = shiny version.</b><p>Every box has a 3% chance to give the rainbow version of a star. It counts for 12/12 like a normal one. Collecting all 12 rainbows = RAINBOW MASTER. In commands, add R: <code>5R</code> = rainbow star #5.</p></div>
+<div><b>Fusion: turn duplicates into progress.</b><p><code>!fuse</code> takes 3 copies of the star you have most of and gives 1 random star of the next rarity (Common → Rare → Epic → Legendary → Rainbow). The viewer keeps 1 copy, so they need 4. <code>!fuse 3</code> picks star #3.</p></div>
+<div><b>Trading between two viewers.</b><p><code>!trade @Nova 7</code> asks Nova for star #7: the widget offers one of your spare copies in return, preferably one Nova is missing. Nova types <code>!accept</code>. <code>!trade 3 7</code> lets you choose what you give, open to anyone.</p></div>
+<div><b>Finding who has what.</b><p><code>!who 7</code> lists who owns star #7. <code>!stars @Nova</code> shows Nova's collection on screen, with what she has and what she misses.</p></div>
+<div><b>Gifts.</b><p><code>!gift @Nova 3</code> gives star #3 to Nova, nothing asked in return. Useful when you have nothing to trade.</p></div>
+<div><b>Betting.</b><p><code>!bet 3</code> risks one copy of star #3: 45% chance to win a new box, otherwise the copy is lost.</p></div>
+</div></div></div>
+<div class="chat"><h3>Twitch chat (simulated)</h3><div id="chatlog"></div>
+  <form id="f"><input id="msg" type="text" placeholder="Send a message…" autocomplete="off"><button class="p">Chat</button></form></div>
+</div>
+<script>
+{
+const MEM={};
+window.SE_API={store:{
+  get:async k=>{try{const v=localStorage.getItem('sim_'+k);if(v)return JSON.parse(v)}catch(e){}return MEM[k]||null},
+  set:(k,v)=>{MEM[k]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('sim_'+k,JSON.stringify(v))}catch(e){}}
+}};
+const realFetch=window.fetch;
+window.fetch=async(url,opt)=>{
+  if(String(url).includes('api.streamelements.com')){addChat('StreamElements',JSON.parse(opt.body).message,true);return new Response('{}')}
+  return realFetch(url,opt)};
+window.addChat=(name,text,bot)=>{const l=document.getElementById('chatlog');const d=document.createElement('div');d.className=bot?'bot':'m';
+  const b=document.createElement('b');b.textContent=name+': ';d.appendChild(b);d.appendChild(document.createTextNode(text));l.appendChild(d);l.scrollTop=l.scrollHeight};
+}
+</script>
+<script>/* =========================================================
+   Vantra Studio — Star Blind Box (StreamElements custom widget)
+   v0.5 — raretés, Rainbow, échanges (auto), cadeaux, !who, paris,
+          fusion (auto), garantie, aide détaillée, classement, objectif communautaire,
+          happy hour, vitrine, rappels, bot du chat, personnalisation
+   ========================================================= */
+
+const TIERS = ['common', 'rare', 'epic', 'legendary'];
+
+let F = {};                 // fieldData
+let DATA = { users: {}, community: { count: 0, times: 0 } };
+// users: { login: { n: nom affiché, c: [12], r: [12] rainbow, p: compteur garantie, t: date collection complète } }
+let STORE_KEY = 'vantraStarBox_season1';
+let STARS = [];             // [{ name, color, tier, img }]
+let TIER_COLORS = {};
+let BROADCASTER = '';
+let CHANNEL_ID = '';
+let ready = false;
+
+const queue = [];
+let busy = false;
+const cooldowns = {};       // { 'open:login': ts, 'bet:login': ts }
+let offers = [];            // échanges en attente
+let saveTimer = null;
+let gradId = 0;
+let happyUntil = 0;         // fin de la happy hour (ms)
+let happyTimer = null;
+let lastPull = null;        // vitrine : dernière étoile tirée
+let bestPull = null;        // vitrine : plus rare du live
+let lastTop = 0;
+
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const num = (v, d) => (v === '' || v === undefined || v === null || isNaN(Number(v)) ? d : Number(v));
+
+/* =========================================================
+   Chargement
+   ========================================================= */
+window.addEventListener('onWidgetLoad', async (obj) => {
+  F = obj.detail.fieldData || {};
+  const ch = obj.detail.channel || {};
+  BROADCASTER = (ch.username || '').toLowerCase();
+  CHANNEL_ID = ch.id || '';
+  STORE_KEY = 'vantraStarBox_' + String(F.collectionId || 'season1').replace(/[^a-z0-9_-]/gi, '');
+  buildStars();
+  applyTheme();
+  try {
+    const saved = await SE_API.store.get(STORE_KEY);
+    if (saved && saved.users) DATA = saved;
+  } catch (e) { console.warn('[StarBox] store.get failed', e); }
+  if (!DATA.community) DATA.community = { count: 0, times: 0 };
+  Object.values(DATA.users).forEach(fixUser);
+  renderGoal(DATA.community.count, false);
+  startReminders();
+  ready = true;
+});
+
+function buildStars() {
+  STARS = [];
+  for (let i = 1; i <= 12; i++) {
+    STARS.push({
+      name: F['star' + i + 'Name'] || ('Star ' + i),
+      color: F['star' + i + 'Color'] || '#ffffff',
+      tier: TIERS.includes(F['star' + i + 'Tier']) ? F['star' + i + 'Tier'] : 'common',
+      img: F['star' + i + 'Image'] || ''
+    });
+  }
+  TIER_COLORS = {
+    common: F.tierColorCommon || '#b8b8c8',
+    rare: F.tierColorRare || '#4da3ff',
+    epic: F.tierColorEpic || '#b05cff',
+    legendary: F.tierColorLegendary || '#ffc531'
+  };
+}
+
+function applyTheme() {
+  const root = $('#vs-root');
+  const font = F.fontName || 'Space Grotesk';
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font) + ':wght@400;600;700&display=swap';
+  document.head.appendChild(link);
+  root.style.setProperty('--font', "'" + font + "', sans-serif");
+  root.style.setProperty('--text', F.textColor || '#ffffff');
+  root.style.setProperty('--panel', F.panelColor || 'rgba(14,14,28,.82)');
+  root.style.setProperty('--box', F.boxColor || '#6c5cff');
+  root.style.setProperty('--ribbon', F.ribbonColor || '#ff6b5c');
+  root.style.setProperty('--scale', num(F.scale, 85) / 100);
+  $('#vs-stage').className = 'pos-' + (F.position || 'center');
+  $('#vs-banner').classList.add(F.bannerPosition === 'top' ? 'at-top' : 'at-bottom');
+  $('#vs-hud').className = 'hud-' + (F.hudPosition || 'top-left');
+  root.style.setProperty('--hud-scale', num(F.hudScale, 100) / 100);
+  buildPattern();
+}
+
+function buildPattern() {
+  const p = $('#vs-pat');
+  const type = F.boxPattern || 'none';
+  const op = num(F.boxPatternOpacity, 25) / 100;
+  document.querySelectorAll('.b-pat').forEach((el) => (el.style.display = type === 'none' ? 'none' : ''));
+  p.removeAttribute('patternTransform');
+  if (type === 'dots') {
+    p.setAttribute('width', 20); p.setAttribute('height', 20);
+    p.innerHTML = '<circle cx="5" cy="5" r="3" fill="#fff" opacity="' + op + '"/><circle cx="15" cy="15" r="3" fill="#fff" opacity="' + op + '"/>';
+  } else if (type === 'stripes') {
+    p.setAttribute('width', 16); p.setAttribute('height', 16);
+    p.setAttribute('patternTransform', 'rotate(45)');
+    p.innerHTML = '<rect width="6" height="16" fill="#fff" opacity="' + op + '"/>';
+  } else if (type === 'stars') {
+    p.setAttribute('width', 34); p.setAttribute('height', 34);
+    p.innerHTML = '<polygon points="' + starPoints(9, 9, 7, 3) + '" fill="#fff" opacity="' + op + '"/>' +
+      '<polygon points="' + starPoints(26, 26, 5, 2) + '" fill="#fff" opacity="' + op + '"/>';
+  } else if (type === 'custom' && F.boxTexture) {
+    p.setAttribute('x', 30); p.setAttribute('y', 110);
+    p.setAttribute('width', 160); p.setAttribute('height', 140);
+    p.innerHTML = '<image href="' + escapeAttr(F.boxTexture) + '" width="160" height="140" preserveAspectRatio="xMidYMid slice"/>';
+  }
+}
+
+/* =========================================================
+   Événements StreamElements
+   ========================================================= */
+window.addEventListener('onEventReceived', (obj) => {
+  if (!ready) return;
+  const listener = obj.detail.listener;
+  const e = obj.detail.event || {};
+
+  if (listener === 'widget-button') return onButton(e.field);
+  if (listener === 'event:test' && e.listener === 'widget-button') return onButton(e.field);
+
+  switch (listener) {
+    case 'message':
+      return onMessage(e.data || {});
+    case 'follower-latest':
+      if (F.followEnabled) grantBoxes(e.name, 1, 'follow');
+      break;
+    case 'subscriber-latest':
+      return onSub(e);
+    case 'cheer-latest': {
+      const per = num(F.bitsPerBox, 100);
+      if (F.cheerEnabled && e.amount >= per) grantBoxes(e.name, Math.floor(e.amount / per), 'cheer');
+      break;
+    }
+    case 'tip-latest': {
+      const per = num(F.tipPerBox, 5);
+      if (F.tipEnabled && e.amount >= per) grantBoxes(e.name, Math.floor(e.amount / per), 'tip');
+      break;
+    }
+    case 'superchat-latest': {
+      const per = num(F.tipPerBox, 5);
+      if (F.tipEnabled && e.amount >= per) grantBoxes(e.name, Math.floor(e.amount / per), 'superchat');
+      break;
+    }
+    case 'raid-latest':
+      if (F.raidEnabled && e.amount >= num(F.raidMinViewers, 5)) grantBoxes(e.name, 1, 'raid');
+      break;
+  }
+});
+
+function onSub(e) {
+  if (!F.subEnabled) return;
+  if (e.bulkGifted) return; // les subs offerts arrivent ensuite un par un
+  let who = e.name;
+  if (e.gifted && F.giftBoxTo === 'gifter' && e.sender) who = e.sender;
+  grantBoxes(who, num(F.subBoxes, 1), 'sub');
+}
+
+function onButton(field) {
+  const testers = ['TestViewer', 'PixelFox', 'NovaCat', 'LunaByte'];
+  const who = testers[Math.floor(Math.random() * testers.length)];
+  if (field === 'testOpen') grantBoxes(who, 1, 'test');
+  if (field === 'testRainbow') grantBoxes(who, 1, 'test', true);
+  if (field === 'testInventory') { grantBoxes(who, 0); enqueue({ type: 'inventory', login: who.toLowerCase() }); }
+  if (field === 'testReminder') showReminder();
+  if (field === 'testHappy') startHappy(num(F.happyMinutes, 10));
+  if (field === 'testTop') { grantBoxes(who, 0); enqueue({ type: 'top' }); }
+  if (field === 'testGoal') { DATA.community.count = Math.max(0, num(F.goalTarget, 500) - 1); renderGoal(DATA.community.count, false); grantBoxes(who, 1, 'test'); }
+  if (field === 'testResetAll') { DATA = { users: {}, community: { count: 0, times: 0 } }; renderGoal(0, false); save(); toast('All collections reset'); }
+}
+
+/* =========================================================
+   Chat
+   ========================================================= */
+function roleOf(data) {
+  const badges = (data.badges || []).map((b) => b.type);
+  const tags = data.tags || {};
+  const login = (data.nick || '').toLowerCase();
+  return {
+    broadcaster: badges.includes('broadcaster') || login === BROADCASTER,
+    mod: badges.includes('moderator') || tags.mod === '1',
+    vip: badges.includes('vip'),
+    sub: badges.includes('subscriber') || badges.includes('founder') || tags.subscriber === '1'
+  };
+}
+
+function onMessage(data) {
+  const text = (data.text || '').trim();
+  const login = (data.nick || '').toLowerCase();
+  const display = data.displayName || data.nick || 'viewer';
+  const tags = data.tags || {};
+  const role = roleOf(data);
+  const staff = role.broadcaster || role.mod;
+  if (!login) return;
+
+  // Récompense de points de chaîne (récompense avec saisie de texte obligatoire)
+  const rewardId = tags['custom-reward-id'];
+  if (rewardId) {
+    if (F.showRewardIds && staff) toast('Reward ID: ' + rewardId);
+    if (F.rewardId && rewardId === F.rewardId) { grantBoxes(display, 1, 'points'); return; }
+  }
+
+  if (!text.startsWith('!')) return;
+  const parts = text.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const args = parts.slice(1);
+  const is = (c) => c && cmd === String(c).toLowerCase();
+
+  if (is(F.cmdOpen)) return cmdOpen(login, display, role, staff);
+  if (is(F.cmdInventory)) return cmdInventory(login, display, args);
+  if (is(F.cmdTrade)) return cmdTrade(login, display, args);
+  if (is(F.cmdAccept)) return cmdAccept(login, display, args);
+  if (is(F.cmdDecline)) return cmdDecline(login, display);
+  if (is(F.cmdBet)) return cmdBet(login, display, args, staff);
+  if (is(F.cmdFuse)) return cmdFuse(login, display, args);
+  if (is(F.cmdTop)) return cmdTop(staff);
+  if (is(F.cmdHappy) && staff) return cmdHappy(args);
+  if (is(F.cmdWho)) return cmdWho(display, args);
+  if (is(F.cmdGift)) return cmdGift(login, display, args, staff);
+  if (is(F.cmdHelp)) return cmdHelp(display, args);
+  if (is(F.cmdGive) && staff && args[0]) {
+    return grantBoxes(args[0].replace(/^@/, ''), Math.min(num(args[1], 1), 10), 'gift');
+  }
+  if (is(F.cmdReset) && staff && args[0]) return cmdReset(args[0].replace(/^@/, ''), role);
+}
+
+/* ---------- !starbox ---------- */
+function cmdOpen(login, display, role, staff) {
+  if (!canUseOpen(role)) return;
+  const left = cooldownLeft('open:' + login, num(F.cooldown, 60));
+  if (!staff && left) return reply(F.msgCooldown, { user: display, sec: left });
+  setCooldown('open:' + login);
+  grantBoxes(display, 1, 'command');
+}
+
+function canUseOpen(role) {
+  switch (F.cmdOpenAccess) {
+    case 'off': return false;
+    case 'subs': return role.sub || role.vip || role.mod || role.broadcaster;
+    case 'vips': return role.vip || role.mod || role.broadcaster;
+    case 'mods': return role.mod || role.broadcaster;
+    default: return true;
+  }
+}
+
+/* ---------- !stars [@user] : ce que le viewer possède + ce qui lui manque ---------- */
+function cmdInventory(login, display, args) {
+  const who = (args[0] ? args[0].replace(/^@/, '') : login).toLowerCase();
+  const u = DATA.users[who];
+  if (!u) return reply(F.msgNoStars, { user: args[0] ? args[0].replace(/^@/, '') : display });
+  const list = [];
+  const missing = [];
+  STARS.forEach((s, i) => {
+    if (u.c[i]) list.push('#' + (i + 1) + ' ' + s.name + (u.c[i] > 1 ? ' x' + u.c[i] : ''));
+    if (u.r[i]) list.push('#' + (i + 1) + 'R ' + s.name + ' ✦' + (u.r[i] > 1 ? ' x' + u.r[i] : ''));
+    if (!u.c[i] && !u.r[i]) missing.push('#' + (i + 1));
+  });
+  say(fill(F.msgInventory, {
+    user: u.n, found: foundCount(u), list: list.join(', '),
+    missing: missing.length ? missing.join(' ') : (F.textNone || 'none')
+  }).slice(0, 480));
+  if (F.inventoryOnScreen !== false) enqueue({ type: 'inventory', login: who });
+}
+
+/* ---------- !who <id> : qui possède cette étoile (pour savoir à qui proposer un échange) ---------- */
+function cmdWho(display, args) {
+  const id = parseId(args[0]);
+  if (!id) return reply(F.msgWhoUsage, cmdVars({ user: display }), true);
+  const owners = Object.values(DATA.users)
+    .filter((u) => owned(u, id) > 0)
+    .sort((a, b) => owned(b, id) - owned(a, id))
+    .slice(0, 8)
+    .map((u) => u.n + ' x' + owned(u, id));
+  if (!owners.length) return reply(F.msgWhoNone, { user: display, star: label(id) }, true);
+  reply(F.msgWho, cmdVars({ user: display, star: label(id), list: owners.join(', '), id: args[0] }), true);
+}
+
+/* ---------- !trade : échange entre deux viewers ----------
+   !trade @name 7    -> je demande l'étoile #7 à @name, le widget propose
+                        automatiquement un de mes doublons (de préférence un qui lui manque)
+   !trade 7          -> pareil, offre ouverte à tout le chat
+   !trade @name 3 7  -> je choisis moi-même : je donne #3, je veux #7
+   !trade 3 7        -> pareil, offre ouverte à tout le chat
+   !trade cancel     -> annule mon offre
+   L'autre viewer tape !accept (ou !decline). */
+const tradeNeed = () => (F.tradeOnlyDuplicates ? 2 : 1);
+
+// choisit automatiquement ce que je donne : seulement des étoiles en double (jamais mon dernier exemplaire,
+// jamais une Rainbow), en priorité une qui manque à l'autre viewer, puis celle que j'ai le plus
+function autoGive(u, want, other) {
+  const picks = [];
+  STARS.forEach((s, i) => {
+    if (u.c[i] >= 2 && !(i === want.i && !want.rb)) {
+      const theyMiss = other ? (other.c[i] + other.r[i] === 0 ? 1 : 0) : 0;
+      picks.push({ id: { i, rb: false, key: String(i) }, score: theyMiss * 100 + u.c[i] });
+    }
+  });
+  picks.sort((a, b) => b.score - a.score);
+  return picks.length ? picks[0].id : null;
+}
+
+function cmdTrade(login, display, args) {
+  if (!F.tradeEnabled) return;
+  const vars = cmdVars({ user: display });
+  if (args[0] && args[0].toLowerCase() === 'cancel') {
+    offers = offers.filter((o) => o.from !== login);
+    return reply(F.msgTradeCancelled, vars);
+  }
+  let target = null;
+  if (args[0] && args[0].startsWith('@')) target = args.shift().slice(1).toLowerCase();
+  if (target === login) return;
+  const ids = args.map(parseId).filter(Boolean);
+  if (!ids.length) return reply(F.msgTradeUsage, vars, true);
+  const u = DATA.users[login];
+  const other = target ? DATA.users[target] : null;
+  const want = ids.length >= 2 ? ids[1] : ids[0];
+
+  // la personne visée possède-t-elle l'étoile demandée ?
+  if (target && (!other || owned(other, want) === 0)) {
+    return reply(F.msgTradeMissing, Object.assign(vars, { target, star: label(want) }), true);
+  }
+  let give = ids.length >= 2 ? ids[0] : null;
+  if (!give) {
+    give = u ? autoGive(u, want, other) : null;
+    if (!give) return reply(F.msgTradeNothing, vars, true);
+  }
+  if (give.key === want.key) return reply(F.msgTradeUsage, vars, true);
+  if (!u || owned(u, give) < tradeNeed()) {
+    return reply(F.msgNotEnough, { user: display, need: tradeNeed(), star: label(give) }, true);
+  }
+
+  offers = offers.filter((o) => o.from !== login); // une offre active par viewer
+  const offer = {
+    from: login, fromName: display, to: target, give, want,
+    expires: Date.now() + num(F.tradeTimeout, 90) * 1000
+  };
+  offers.push(offer);
+  reply(F.msgTradeOffer, Object.assign(vars, {
+    give: label(give), want: label(want), target: target ? ' @' + (other ? other.n : target) : ''
+  }), true);
+  if (F.showTradeOffers !== false) {
+    banner(
+      '<b>' + esc(display) + '</b> ' + esc(F.textOffers || 'offers') + ' ' + miniStar(give) + esc(label(give)) +
+      ' ⇄ ' + miniStar(want) + esc(label(want)) +
+      (target ? ' → @' + esc(other ? other.n : target) : '') + ' · <b>' + esc(F.cmdAccept) + '</b>',
+      Math.min(num(F.tradeTimeout, 90), 15)
+    );
+  }
+}
+
+/* ---------- !accept [@user] ---------- */
+function cmdAccept(login, display, args) {
+  if (!F.tradeEnabled) return;
+  const now = Date.now();
+  offers = offers.filter((o) => o.expires > now);
+  const from = args[0] ? args[0].replace(/^@/, '').toLowerCase() : null;
+  const me = DATA.users[login];
+  const need = tradeNeed();
+  const candidates = offers
+    .filter((o) => o.from !== login && (!from || o.from === from) && (o.to === login || !o.to))
+    .sort((a, b) => (b.to === login) - (a.to === login) || b.expires - a.expires);
+  const offer = candidates.find((o) => me && owned(me, o.want) >= need) || candidates[0];
+  if (!offer) return reply(F.msgNoOffer, cmdVars({ user: display }), true);
+  if (!me || owned(me, offer.want) < need) return reply(F.msgNotEnough, { user: display, need, star: label(offer.want) }, true);
+  const other = DATA.users[offer.from];
+  if (!other || owned(other, offer.give) < tradeNeed()) {
+    offers = offers.filter((o) => o !== offer);
+    return reply(F.msgTradeFailed, { user: display });
+  }
+  // échange
+  add(other, offer.give, -1); add(other, offer.want, 1);
+  add(me, offer.want, -1); add(me, offer.give, 1);
+  offers = offers.filter((o) => o !== offer);
+  save();
+  reply(F.msgTradeDone, { user: display, other: other.n, give: label(offer.give), want: label(offer.want) }, true);
+  enqueue({ type: 'trade', a: offer.from, b: login, give: offer.give, want: offer.want });
+}
+
+/* ---------- !decline ---------- */
+function cmdDecline(login, display) {
+  const before = offers.length;
+  offers = offers.filter((o) => o.to !== login);
+  if (offers.length < before) reply(F.msgTradeDeclined, { user: display });
+}
+
+/* ---------- !bet <id> ---------- */
+function cmdBet(login, display, args, staff) {
+  if (!F.betEnabled) return;
+  const id = parseId(args[0]);
+  if (!id) return reply(F.msgBetUsage, { user: display, cmd: F.cmdBet });
+  const left = cooldownLeft('bet:' + login, num(F.betCooldown, 120));
+  if (!staff && left) return reply(F.msgCooldown, { user: display, sec: left });
+  const u = DATA.users[login];
+  const need = F.betOnlyDuplicates ? 2 : 1;
+  if (!u || owned(u, id) < need) return reply(F.msgNotEnough, { user: display, need, star: label(id) });
+  setCooldown('bet:' + login);
+  const win = Math.random() * 100 < num(F.betWinChance, 45);
+  const prize = num(F.betWinBoxes, 1);
+  if (!win) add(u, id, -1);
+  save();
+  enqueue({ type: 'bet', login, id, win, prize });
+  if (win) grantBoxes(display, prize, 'bet');
+}
+
+/* ---------- !gift @name <id> : donner une étoile, sans rien demander en retour ---------- */
+function cmdGift(login, display, args, staff) {
+  if (!F.giftEnabled) return;
+  const vars = cmdVars({ user: display });
+  const target = args[0] ? args[0].replace(/^@/, '') : '';
+  const id = parseId(args[1]);
+  if (!target || !id) return reply(F.msgGiftUsage, vars, true);
+  if (target.toLowerCase() === login) return;
+  const u = DATA.users[login];
+  const need = F.giftOnlyDuplicates ? 2 : 1;
+  if (!u || owned(u, id) < need) return reply(F.msgNotEnough, { user: display, need, star: label(id) }, true);
+  const left = cooldownLeft('gift:' + login, num(F.giftCooldown, 30));
+  if (!staff && left) return reply(F.msgCooldown, { user: display, sec: left });
+  setCooldown('gift:' + login);
+  const known = DATA.users[target.toLowerCase()];
+  const to = getUser(known ? known.n : target);
+  const isNew = owned(to, id) === 0;
+  add(u, id, -1); add(to, id, 1);
+  if (!to.t && foundCount(to) === 12) to.t = Date.now();
+  save();
+  reply(F.msgGiftDone, { user: display, target: to.n, star: label(id) }, true);
+  enqueue({ type: 'trade', oneWay: true, a: login, b: to.n.toLowerCase(), give: id, isNew });
+}
+
+/* ---------- !fuse [id] : X exemplaires d'une même étoile -> 1 étoile au hasard de la rareté au-dessus ----------
+   !fuse    -> le widget choisit l'étoile que le viewer a le plus en double
+   !fuse 3  -> le viewer choisit l'étoile #3
+   Commune -> Rare -> Épique -> Légendaire -> (fusion de légendaires) version Rainbow */
+const fuseCost = () => num(F.fuseCost, 3);
+const fuseNeed = () => fuseCost() + (F.fuseOnlyDuplicates !== false ? 1 : 0);   // on garde 1 exemplaire
+
+function cmdFuse(login, display, args) {
+  if (!F.fuseEnabled) return;
+  const u = DATA.users[login];
+  const vars = cmdVars({ user: display, n: fuseCost(), need: fuseNeed() });
+  let id = parseId(args[0]);
+  if (args[0] && (!id || id.rb)) return reply(F.msgFuseUsage, vars, true);
+  if (!id) {
+    // choix automatique : l'étoile qui a le plus d'exemplaires (à égalité, la moins rare)
+    let best = -1;
+    if (u) STARS.forEach((s, i) => {
+      if (best < 0 || u.c[i] > u.c[best] || (u.c[i] === u.c[best] && TIERS.indexOf(s.tier) < TIERS.indexOf(STARS[best].tier))) best = i;
+    });
+    if (best < 0 || u.c[best] < fuseNeed()) {
+      const bestTxt = best >= 0 && u.c[best] > 0 ? label({ i: best, rb: false }) + ' x' + u.c[best] : (F.textNone || 'none');
+      return reply(F.msgFuseNone, Object.assign(vars, { best: bestTxt }), true);
+    }
+    id = { i: best, rb: false, key: String(best) };
+  }
+  if (!u || owned(u, id) < fuseNeed()) {
+    return reply(F.msgNotEnough, { user: display, need: fuseNeed(), star: label(id) }, true);
+  }
+  // rareté cible : la suivante qui contient au moins une étoile ; au sommet -> version Rainbow
+  let target = null;
+  for (let t = TIERS.indexOf(STARS[id.i].tier) + 1; t < TIERS.length; t++) {
+    if (STARS.some((s) => s.tier === TIERS[t])) { target = TIERS[t]; break; }
+  }
+  add(u, id, -fuseCost());
+  grantBoxes(display, 1, 'fuse', {
+    exactTier: target || STARS[id.i].tier,
+    rainbow: !target,
+    fuse: { idx: id.i, n: fuseCost() },
+    verb: fill(F.textFused || 'fused {n}x {star}!', { n: fuseCost(), star: STARS[id.i].name })
+  });
+}
+
+/* ---------- !starhelp [trade|fuse|rainbow|bet|gift] ---------- */
+function cmdHelp(display, args) {
+  const topic = (args[0] || '').toLowerCase().replace(/^!/, '');
+  const vars = cmdVars({
+    user: display, n: fuseCost(), need: fuseNeed(),
+    chance: num(F.rainbowChance, 3), win: num(F.betWinChance, 45), prize: num(F.betWinBoxes, 1)
+  });
+  const map = {
+    trade: F.msgHelpTrade, accept: F.msgHelpTrade, who: F.msgHelpTrade,
+    fuse: F.msgHelpFuse, fusion: F.msgHelpFuse,
+    rainbow: F.msgHelpRainbow, r: F.msgHelpRainbow, shiny: F.msgHelpRainbow,
+    bet: F.msgHelpBet, gift: F.msgHelpGift
+  };
+  reply(map[topic] || F.msgHelp, vars, true);
+}
+
+/* ---------- !top : classement ---------- */
+function ranking() {
+  return Object.values(DATA.users)
+    .filter((u) => foundCount(u) > 0)
+    .sort((a, b) =>
+      foundCount(b) - foundCount(a) ||
+      rainbowCount(b) - rainbowCount(a) ||
+      (a.t || Infinity) - (b.t || Infinity) ||
+      totalCount(b) - totalCount(a));
+}
+function firstComplete() {
+  let first = null;
+  Object.values(DATA.users).forEach((u) => { if (u.t && (!first || u.t < first.t)) first = u; });
+  return first;
+}
+function cmdTop(staff) {
+  if (!staff && Date.now() - lastTop < num(F.topCooldown, 30) * 1000) return;
+  lastTop = Date.now();
+  const top = ranking().slice(0, num(F.topCount, 5));
+  if (!top.length) return;
+  const list = top.map((u, i) => (i + 1) + '. ' + u.n + ' ' + foundCount(u) + '/12' + (rainbowCount(u) ? ' ✦' + rainbowCount(u) : '')).join(' · ');
+  say(fill(F.msgTop, { list }));
+  if (F.topOnScreen !== false) enqueue({ type: 'top' });
+}
+
+/* ---------- !happyhour [minutes|off] ---------- */
+function cmdHappy(args) {
+  if (args[0] && args[0].toLowerCase() === 'off') return endHappy();
+  startHappy(num(args[0], num(F.happyMinutes, 10)));
+}
+function happyOn() { return Date.now() < happyUntil; }
+function startHappy(minutes) {
+  happyUntil = Date.now() + Math.min(minutes, 180) * 60000;
+  const vars = { min: minutes, effect: happyEffectText(), open: F.cmdOpen };
+  say(fill(F.msgHappyStart, vars));
+  banner('<b>' + esc(F.textHappy || 'HAPPY HOUR') + '</b> · ' + esc(happyEffectText()) + ' · ' + minutes + ' min', 8);
+  $('.hh-title').textContent = (F.textHappy || 'HAPPY HOUR') + ' · ' + happyEffectText();
+  $('.hud-happy').classList.remove('vs-hidden');
+  clearInterval(happyTimer);
+  const tick = () => {
+    const left = happyUntil - Date.now();
+    if (left <= 0) return endHappy();
+    const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    $('.hh-time').textContent = m + ':' + String(s).padStart(2, '0');
+  };
+  tick();
+  happyTimer = setInterval(tick, 1000);
+}
+function endHappy() {
+  const was = happyUntil > 0;
+  happyUntil = 0;
+  clearInterval(happyTimer);
+  $('.hud-happy').classList.add('vs-hidden');
+  if (was) say(F.msgHappyEnd);
+}
+function happyEffectText() {
+  const e = F.happyEffect || 'both';
+  const x2 = F.textHappyBoxes || 'x2 boxes';
+  const rb = fill(F.textHappyRainbow || 'rainbow x{m}', { m: num(F.happyRainbowMult, 3) });
+  return e === 'boxes' ? x2 : e === 'rainbow' ? rb : x2 + ' + ' + rb;
+}
+
+/* ---------- !resetstars ---------- */
+function cmdReset(target, role) {
+  if (target.toLowerCase() === 'all') {
+    if (!role.broadcaster) return;
+    DATA = { users: {}, community: { count: 0, times: 0 } };
+    renderGoal(0, false);
+    toast('All collections reset');
+  } else {
+    delete DATA.users[target.toLowerCase()];
+    toast('@' + target + ' collection reset');
+  }
+  save();
+}
+
+/* =========================================================
+   Données
+   ========================================================= */
+function fixUser(u) {
+  if (!u.c) u.c = new Array(12).fill(0);
+  if (!u.r) u.r = new Array(12).fill(0);
+  if (!u.p) u.p = 0;
+  return u;
+}
+function getUser(displayName) {
+  const login = String(displayName).toLowerCase();
+  const u = DATA.users[login] || (DATA.users[login] = { n: displayName, c: new Array(12).fill(0), r: new Array(12).fill(0) });
+  fixUser(u);
+  u.n = displayName;
+  return u;
+}
+// "5" -> étoile 5, "5R" -> étoile 5 version rainbow
+function parseId(s) {
+  const m = /^#?(\d{1,2})(r?)$/i.exec(String(s || '').trim());
+  if (!m) return null;
+  const i = Number(m[1]) - 1;
+  if (i < 0 || i > 11) return null;
+  const rb = !!m[2];
+  return { i, rb, key: i + (rb ? 'r' : '') };
+}
+const owned = (u, id) => (id.rb ? u.r[id.i] : u.c[id.i]) || 0;
+const add = (u, id, n) => { (id.rb ? u.r : u.c)[id.i] = Math.max(0, owned(u, id) + n); };
+const label = (id) => '#' + (id.i + 1) + (id.rb ? 'R ' : ' ') + STARS[id.i].name + (id.rb ? ' ✦' : '');
+const foundCount = (u) => STARS.filter((s, i) => u.c[i] + u.r[i] > 0).length;
+const rainbowCount = (u) => u.r.filter((x) => x > 0).length;
+const totalCount = (u) => u.c.reduce((a, x) => a + x, 0) + u.r.reduce((a, x) => a + x, 0);
+const cmdVars = (v) => Object.assign({
+  open: F.cmdOpen, stars: F.cmdInventory, trade: F.cmdTrade, accept: F.cmdAccept, bet: F.cmdBet,
+  fuse: F.cmdFuse, top: F.cmdTop, help: F.cmdHelp,
+  who: F.cmdWho, gift: F.cmdGift, decline: F.cmdDecline
+}, v);
+
+function cooldownLeft(key, sec) {
+  if (!sec || !cooldowns[key]) return 0;
+  const left = Math.ceil((cooldowns[key] + sec * 1000 - Date.now()) / 1000);
+  return left > 0 ? left : 0;
+}
+function setCooldown(key) { cooldowns[key] = Date.now(); }
+
+/* =========================================================
+   Tirage
+   ========================================================= */
+// minTier : rareté minimale (garantie) — exactTier : rareté imposée (fusion)
+function rollStar(minTier, exactTier) {
+  const weights = {
+    common: num(F.rateCommon, 60), rare: num(F.rateRare, 25),
+    epic: num(F.rateEpic, 12), legendary: num(F.rateLegendary, 3)
+  };
+  const floor = minTier ? TIERS.indexOf(minTier) : 0;
+  let pool = TIERS.filter((t, ti) => ti >= floor && STARS.some((s) => s.tier === t) && (exactTier ? t === exactTier : true));
+  const weighted = pool.filter((t) => weights[t] > 0);
+  if (weighted.length) pool = weighted; else pool.forEach((t) => (weights[t] = 1));
+  const total = pool.reduce((a, t) => a + weights[t], 0);
+  let tier = pool[0] || 'common';
+  let r = Math.random() * total;
+  for (const t of pool) { if ((r -= weights[t]) < 0) { tier = t; break; } }
+  const candidates = STARS.map((s, i) => i).filter((i) => STARS[i].tier === tier);
+  const list = candidates.length ? candidates : STARS.map((s, i) => i);
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// opts : { rainbow: bool, exactTier: 'epic', verb: 'texte après le pseudo', fuse: { idx, n } }
+function grantBoxes(displayName, count, source, opts) {
+  opts = opts || {};
+  if (!displayName) return;
+  const u = getUser(String(displayName).replace(/^@/, ''));
+  const login = u.n.toLowerCase();
+  const happy = happyOn() && !['fuse', 'test', 'gift', 'bet'].includes(source);
+  const eff = F.happyEffect || 'both';
+  let n = Math.min(count, num(F.maxBoxesPerEvent, 5));
+  if (happy && eff !== 'rainbow') n *= 2;
+  let rbChance = num(F.rainbowChance, 3);
+  if (happy && eff !== 'boxes') rbChance *= num(F.happyRainbowMult, 3);
+  const pityTier = F.pityTier || 'epic';
+
+  for (let k = 0; k < n; k++) {
+    if (queue.length >= num(F.maxQueue, 50)) break;
+    const before = foundCount(u);
+    const beforeRb = rainbowCount(u);
+    // garantie anti-malchance
+    const pity = !opts.exactTier && F.pityEnabled !== false && u.p + 1 >= num(F.pityAfter, 15);
+    const idx = rollStar(pity ? pityTier : null, opts.exactTier);
+    if (TIERS.indexOf(STARS[idx].tier) >= TIERS.indexOf(pityTier)) u.p = 0; else u.p += 1;
+    const rb = !!opts.rainbow || (F.rainbowEnabled !== false && Math.random() * 100 < rbChance);
+    const id = { i: idx, rb, key: idx + (rb ? 'r' : '') };
+    add(u, id, 1);
+    if (!u.t && foundCount(u) === 12) u.t = Date.now();
+    // objectif communautaire
+    let goalReached = false;
+    if (F.goalEnabled) {
+      DATA.community.count += 1;
+      if (DATA.community.count >= num(F.goalTarget, 500)) {
+        goalReached = true;
+        DATA.community.times += 1;
+        if (F.goalRepeat !== false) DATA.community.count = 0;
+      }
+    }
+    const job = {
+      type: 'open', login, idx, rb, pity, verb: opts.verb, happy, fuse: opts.fuse || null,
+      goalCount: goalReached ? num(F.goalTarget, 500) : DATA.community.count, goalReached,
+      isNew: owned(u, id) === 1,
+      copies: owned(u, id),
+      found: foundCount(u),
+      completed: before < 12 && foundCount(u) === 12,
+      rainbowMaster: beforeRb < 12 && rainbowCount(u) === 12,
+      snap: { n: u.n, c: u.c.slice(), r: u.r.slice() }   // état de la collection à ce moment-là
+    };
+    enqueue(job);
+    if (F.botAnnounceReveals) {
+      say(fill(F.msgReveal, {
+        user: u.n, star: label(id), rarity: F['label_' + STARS[idx].tier] || STARS[idx].tier, found: job.found
+      }));
+    }
+  }
+  save();
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { SE_API.store.set(STORE_KEY, DATA); } catch (e) { console.warn('[StarBox] store.set failed', e); }
+  }, 800);
+}
+
+/* =========================================================
+   Bot du chat (optionnel — nécessite le JWT StreamElements)
+   ========================================================= */
+const chatQueue = [];
+let chatBusy = false;
+function say(msg) {
+  if (!msg || !F.botEnabled || !F.jwtToken || !CHANNEL_ID) return false;
+  chatQueue.push(msg);
+  if (!chatBusy) flushChat();
+  return true;
+}
+async function flushChat() {
+  chatBusy = true;
+  while (chatQueue.length) {
+    const message = chatQueue.shift();
+    try {
+      await fetch('https://api.streamelements.com/kappa/v2/bot/' + CHANNEL_ID + '/say', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + F.jwtToken },
+        body: JSON.stringify({ message })
+      });
+    } catch (e) { console.warn('[StarBox] bot say failed', e); }
+    await sleep(1300);
+  }
+  chatBusy = false;
+}
+// répond dans le chat si le bot est actif, sinon petit message à l'écran
+function reply(tpl, vars, important) {
+  const msg = fill(tpl, vars);
+  if (!msg) return;
+  if (say(msg)) return;
+  if (important || F.showErrorsOnScreen) toast(msg);
+}
+function fill(tpl, vars) {
+  return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+}
+
+/* =========================================================
+   Rappels automatiques
+   ========================================================= */
+function startReminders() {
+  const min = num(F.reminderMinutes, 0);
+  if (min > 0) setInterval(showReminder, min * 60000);
+}
+function showReminder() {
+  const vars = { open: F.cmdOpen, stars: F.cmdInventory, trade: F.cmdTrade, bet: F.cmdBet, help: F.cmdHelp };
+  const mode = F.reminderTarget || 'both';
+  if (mode !== 'screen') say(fill(F.reminderText, vars));
+  if (mode !== 'chat') banner(esc(fill(F.reminderText, vars)).replace(/(![\w]+)/g, '<b>$1</b>'), num(F.reminderSeconds, 10));
+}
+
+/* =========================================================
+   File d'attente + rendu
+   ========================================================= */
+const feedQueue = [];
+let feedBusy = false;
+function enqueue(job) {
+  if (job.type === 'open' && useFeed(job)) {
+    feedQueue.push(job);
+    if (!feedBusy) runFeed();
+    return;
+  }
+  queue.push(job);
+  if (!busy) runQueue();
+}
+async function runFeed() {
+  feedBusy = true;
+  while (feedQueue.length) {
+    try { await playFeed(feedQueue.shift()); } catch (e) { console.error('[StarBox]', e); }
+  }
+  feedBusy = false;
+}
+
+// grande animation ou simple ligne dans le fil compact ?
+function useFeed(job) {
+  if (job.completed || job.rainbowMaster || job.goalReached || job.fuse) return false;
+  const tier = TIERS.indexOf(STARS[job.idx].tier);
+  const from = F.fullAnimFrom || 'all';
+  const minTier = from === 'all' ? 0 : TIERS.indexOf(from);
+  if (tier < minTier && !job.rb) return true;
+  // une animation tourne déjà (ou attend) : la boîte part directement dans le fil, en parallèle.
+  // Seules les légendaires et les rainbow gardent la grande animation.
+  const pending = queue.length + (busy ? 1 : 0);
+  if (pending >= num(F.feedQueueAt, 1) && tier < TIERS.length - 1 && !job.rb) return true;
+  return false;
+}
+
+function playFeed(job) {
+  const star = STARS[job.idx];
+  const feed = $('#vs-feed');
+  const row = document.createElement('div');
+  row.className = 'vs-row-f';
+  row.style.setProperty('--tier', job.rb ? '#ffffff' : TIER_COLORS[star.tier]);
+  row.innerHTML = '<span class="mini">' + starVisual(job.idx, job.rb, false) + '</span>' +
+    '<span class="tx">' + esc(job.snap ? job.snap.n : job.login) + ' · <b>' +
+    esc((job.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + star.name) + '</b></span>' +
+    (job.isNew ? '<span class="tg">' + esc(F.textNew || 'New!') + '</span>' : '');
+  feed.appendChild(row);
+  const max = num(F.feedMax, 4);
+  while (feed.children.length > max) feed.removeChild(feed.firstChild);
+  setTimeout(() => { row.classList.add('out'); setTimeout(() => row.remove(), 500); }, num(F.feedSeconds, 6) * 1000);
+  play(F.soundReveal);
+  updateShowcase(job);
+  renderGoal(job.goalCount, job.goalReached);
+  return sleep(450);
+}
+
+async function runQueue() {
+  busy = true;
+  while (queue.length) {
+    const job = queue.shift();
+    const fast = queue.length >= num(F.fastQueueAt, 4);
+    try {
+      if (job.type === 'open') await playOpen(job, fast);
+      else if (job.type === 'inventory') await playInventory(job);
+      else if (job.type === 'trade') await playTrade(job);
+      else if (job.type === 'bet') await playBet(job);
+      else if (job.type === 'top') await playTop();
+    } catch (e) { console.error('[StarBox]', e); }
+    $('#vs-card').classList.add('vs-gone');
+    await sleep(fast ? 150 : 350);
+  }
+  busy = false;
+}
+
+function starPoints(cx, cy, R, r) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? R : r;
+    const a = (-90 + i * 36) * Math.PI / 180;
+    pts.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(' ');
+}
+
+function starSVG(color, rainbow) {
+  const pts = starPoints(50, 52, 46, 20);
+  if (rainbow) {
+    const id = 'vsrb' + (gradId++);
+    return '<svg class="rainbow" viewBox="0 0 100 100"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#ff4d5e"/><stop offset=".2" stop-color="#ff8a3d"/><stop offset=".4" stop-color="#ffd84d"/>' +
+      '<stop offset=".6" stop-color="#3ddc97"/><stop offset=".8" stop-color="#4dc3ff"/><stop offset="1" stop-color="#b05cff"/>' +
+      '</linearGradient></defs><polygon points="' + pts + '" fill="url(#' + id + ')" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+  }
+  return '<svg viewBox="0 0 100 100"><polygon points="' + pts + '" fill="' + color +
+    '" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
+
+function starVisual(idx, rainbow, missing) {
+  const s = STARS[idx];
+  if (s.img) return '<img src="' + escapeAttr(s.img) + '" alt=""' + (rainbow ? ' class="rainbow" style="animation:vs-hue 2.5s linear infinite"' : '') + '>';
+  return starSVG(missing ? '#9a9aae' : s.color, rainbow && !missing);
+}
+
+function renderSlots(login, freshIdx, snap) {
+  const u = snap || DATA.users[login];
+  const c = u ? u.c : new Array(12).fill(0);
+  const r = u ? u.r : new Array(12).fill(0);
+  let html = '';
+  STARS.forEach((s, i) => {
+    const total = c[i] + r[i];
+    const has = total > 0;
+    const cls = 'vs-slot' + (has ? '' : ' missing') + (i === freshIdx ? ' fresh' : '');
+    html += '<div class="' + cls + '">' + starVisual(i, !c[i] && r[i] > 0, !has) +
+      (F.showIds !== false ? '<span class="vs-id">' + (i + 1) + '</span>' : '') +
+      (r[i] > 0 ? '<span class="vs-rbdot"></span>' : '') +
+      (total > 1 ? '<span class="vs-count">x' + total + '</span>' : '') + '</div>';
+  });
+  const found = u ? foundCount(u) : 0;
+  const rbs = u ? rainbowCount(u) : 0;
+  html += '<div class="vs-progress">' + found + ' / 12' + (rbs ? ' · ✦ ' + rbs + ' / 12' : '') + '</div>';
+  return html;
+}
+
+function resetCard(mode) {
+  const card = $('#vs-card');
+  card.className = 'mode-' + mode + (F.showPanel === false ? ' no-panel' : '') + (F.showBow === false ? ' no-bow' : '');
+  card.classList.add('vs-hidden');
+  ['.vs-burst', '.vs-rays', '.vs-prize', '.vs-caption', '.vs-slots', '.vs-complete']
+    .forEach((s) => $(s).classList.remove('on'));
+  card.classList.remove('vs-gone');
+  $('.vs-box').className = 'vs-box';
+  $('.vs-fuse').className = 'vs-fuse';
+  $('.vs-fuse').innerHTML = '';
+  $('.vs-prize').innerHTML = '';
+  $('.vs-prize').className = 'vs-prize';
+  $('.vs-complete').textContent = '';
+  $('.vs-duo').innerHTML = '';
+  $('.vs-duo').className = 'vs-duo';
+  $('.vs-list').innerHTML = '';
+  $('.vs-title').className = 'vs-title';
+  $('.vs-meta').innerHTML = '';
+  $('.vs-slots').innerHTML = '';
+}
+
+function play(sound) {
+  if (!sound) return;
+  try { const a = new Audio(sound); a.volume = num(F.volume, 50) / 100; a.play().catch(() => {}); } catch (e) {}
+}
+
+async function playOpen(job, fast) {
+  const k = fast ? 0.5 : 1;
+  const star = STARS[job.idx];
+  const u = DATA.users[job.login];
+  const card = $('#vs-card');
+  const box = $('.vs-box');
+
+  resetCard('open');
+  if (fast) card.classList.add('fast');
+  if (job.rb) card.classList.add('is-rainbow');
+  card.style.setProperty('--tier', job.rb ? '#ffffff' : TIER_COLORS[star.tier]);
+  $('.vs-prize').style.setProperty('--prize-glow', job.rb ? '#ffffff' : star.color);
+  $('.vs-prize').innerHTML = starVisual(job.idx, job.rb, false);
+  $('.vs-user').textContent = (job.snap ? job.snap.n : job.login) + ' ' + (job.verb || F.textOpened || 'opened a box!');
+  $('.vs-title').innerHTML = '<span style="color:' + (job.rb ? '#fff' : star.color) + '">' +
+    esc((job.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + star.name) + '</span>';
+  $('.vs-meta').innerHTML =
+    '<span class="vs-pill">' + esc(F['label_' + star.tier] || star.tier) + '</span>' +
+    (job.rb ? '<span class="vs-pill rb">✦ ' + esc(F.textRainbow || 'Rainbow') + '</span>' : '') +
+    (job.fuse ? '<span class="vs-pill fz">' + esc(F.textFusion || 'Fusion') + '</span>' : '') +
+    (job.pity ? '<span class="vs-pill">' + esc(F.textGuaranteed || 'Guaranteed!') + '</span>' : '') +
+    (job.isNew
+      ? '<span class="vs-pill new">' + esc(F.textNew || 'New!') + '</span>'
+      : '<span class="vs-pill dup">' + esc(F.textDuplicate || 'Duplicate') + ' x' + job.copies + '</span>');
+  if (F.showCollectionAfterReveal !== false) $('.vs-slots').innerHTML = renderSlots(job.login, job.isNew ? job.idx : -1, job.snap);
+
+  // 1. la boîte tombe — ou, pour une fusion, les exemplaires fusionnés plongent dans la boîte
+  await sleep(30);
+  if (job.fuse) {
+    const fz = $('.vs-fuse');
+    const n = Math.min(job.fuse.n, 5);
+    let h = '';
+    for (let j = 0; j < n; j++) {
+      const dx = (j - (n - 1) / 2) * 80;
+      h += '<div class="fs" style="--dx:' + dx + 'px;--d:' + (j * 0.12) + 's">' + starVisual(job.fuse.idx, false, false) + '</div>';
+    }
+    fz.innerHTML = h;
+    const keepT = $('.vs-title').innerHTML, keepM = $('.vs-meta').innerHTML;
+    $('.vs-title').innerHTML = '';
+    $('.vs-meta').innerHTML = '';
+    $('.vs-caption').classList.add('on');
+    card.classList.remove('vs-hidden');
+    play(F.soundOpen);
+    fz.classList.add('on');
+    await sleep(1700 * k);
+    fz.classList.remove('on');
+    fz.innerHTML = '';
+    $('.vs-caption').classList.remove('on');
+    $('.vs-title').innerHTML = keepT;
+    $('.vs-meta').innerHTML = keepM;
+  } else {
+    card.classList.remove('vs-hidden');
+    box.classList.add('drop');
+    play(F.soundOpen);
+    await sleep(600 * k);
+  }
+
+  // 2. suspense : plus c'est rare, plus ça tremble longtemps
+  box.classList.remove('drop');
+  box.classList.add('shake');
+  await sleep((900 + TIERS.indexOf(star.tier) * 450 + (job.rb ? 450 : 0)) * k);
+
+  // 3. ouverture : le couvercle saute, l'étoile sort de la boîte
+  box.classList.remove('shake');
+  box.classList.add('open');
+  await sleep(150 * k);
+  $('.vs-prize').classList.add('on');
+  await sleep(fast ? 350 : 750);
+  $('.vs-burst').classList.add('on');
+  if (star.tier !== 'common' || job.rb) $('.vs-rays').classList.add('on');
+  play((star.tier === 'legendary' || job.rb) && F.soundLegendary ? F.soundLegendary : F.soundReveal);
+  await sleep(650 * k);
+  $('.vs-caption').classList.add('on');
+  await sleep(400 * k);
+  $('.vs-slots').classList.add('on');
+  updateShowcase(job);
+  renderGoal(job.goalCount, job.goalReached);
+
+  let hold = num(F.displaySeconds, 4) * 1000 * k;
+  if (job.goalReached) {
+    banner('<b>' + esc(F.textGoalReached || 'GOAL REACHED!') + '</b> ' + esc(F.goalText || ''), 12);
+    say(fill(F.msgGoalReached, { goal: F.goalText || '' }));
+    play(F.soundLegendary);
+  }
+  if (job.completed || job.rainbowMaster) {
+    await sleep(600);
+    $('.vs-complete').textContent = job.rainbowMaster ? (F.textRainbowMaster || 'RAINBOW MASTER!') : (F.textComplete || 'COLLECTION COMPLETE!');
+    $('.vs-complete').classList.add('on');
+    play(F.soundLegendary);
+    hold += 2500;
+  }
+  await sleep(hold);
+  card.classList.add('vs-hidden');
+  await sleep(400);
+}
+
+async function playInventory(job) {
+  const u = DATA.users[job.login];
+  if (!u) return;
+  const card = $('#vs-card');
+  resetCard('inventory');
+  card.style.setProperty('--tier', F.boxColor || '#6c5cff');
+  $('.vs-user').textContent = u.n;
+  $('.vs-title').textContent = F.textCollection || 'Star collection';
+  $('.vs-slots').innerHTML = renderSlots(job.login, -1);
+  await sleep(30);
+  card.classList.remove('vs-hidden');
+  $('.vs-caption').classList.add('on');
+  $('.vs-slots').classList.add('on');
+  await sleep(num(F.displaySeconds, 4) * 1000 + 1000);
+  card.classList.add('vs-hidden');
+  await sleep(400);
+}
+
+function miniStar(id) {
+  return '<span class="bn-st">' + starVisual(id.i, id.rb, false) + '</span>';
+}
+
+function itemHTML(name, id) {
+  return '<div class="vs-item in"><div class="st">' + starVisual(id.i, id.rb, false) + '</div>' +
+    '<div class="who">' + esc(name) + '</div><div class="what">' + esc(label(id)) + '</div></div>';
+}
+
+async function playTrade(job) {
+  const a = DATA.users[job.a], b = DATA.users[job.b];
+  const card = $('#vs-card');
+  resetCard('trade');
+  card.style.setProperty('--tier', F.ribbonColor || '#ff6b5c');
+  $('.vs-user').textContent = '';
+  if (job.oneWay) {
+    // cadeau : l'étoile passe de gauche à droite
+    $('.vs-title').textContent = F.textGiftDone || 'Gift!';
+    $('.vs-duo').innerHTML = itemHTML(a ? a.n : job.a, job.give) + '<div class="vs-arrow">→</div>' +
+      '<div class="vs-item in"><div class="st"></div><div class="who">' + esc(b ? b.n : job.b) + '</div><div class="what">' +
+      (job.isNew ? esc(F.textNew || 'New!') : '') + '</div></div>';
+    await sleep(30);
+    card.classList.remove('vs-hidden');
+    play(F.soundTrade);
+    await sleep(900);
+    $('.vs-duo').classList.add('gift');
+    await sleep(700);
+    const st = document.querySelectorAll('.vs-duo .st');
+    st[1].innerHTML = st[0].innerHTML;
+    st[0].innerHTML = '';
+    st[1].classList.add('won');
+    $('.vs-caption').classList.add('on');
+    await sleep(num(F.displaySeconds, 4) * 1000);
+    card.classList.add('vs-hidden');
+    await sleep(400);
+    return;
+  }
+  $('.vs-title').textContent = F.textTradeDone || 'Trade complete!';
+  // chacun montre ce qu'il donne, puis les étoiles changent de côté
+  $('.vs-duo').innerHTML = itemHTML(a ? a.n : job.a, job.give) + '<div class="vs-arrow">⇄</div>' + itemHTML(b ? b.n : job.b, job.want);
+  await sleep(30);
+  card.classList.remove('vs-hidden');
+  play(F.soundTrade);
+  await sleep(900);
+  $('.vs-duo').classList.add('swap');
+  await sleep(400);
+  ['.st', '.what'].forEach((sel) => {
+    const els = document.querySelectorAll('.vs-duo ' + sel);
+    const tmp = els[0].innerHTML; els[0].innerHTML = els[1].innerHTML; els[1].innerHTML = tmp;
+  });
+  await sleep(400);
+  $('.vs-caption').classList.add('on');
+  await sleep(num(F.displaySeconds, 4) * 1000);
+  card.classList.add('vs-hidden');
+  await sleep(400);
+}
+
+async function playBet(job) {
+  const u = DATA.users[job.login];
+  const card = $('#vs-card');
+  resetCard('bet');
+  card.style.setProperty('--tier', job.win ? '#3ddc97' : '#ff4d5e');
+  $('.vs-duo').innerHTML = '<div class="vs-item in" style="width:auto"><div class="st spin" style="width:170px;height:170px">' +
+    starVisual(job.id.i, job.id.rb, false) + '</div></div>';
+  $('.vs-user').textContent = (u ? u.n : job.login) + ' ' + (F.textBets || 'bets') + ' ' + label(job.id);
+  $('.vs-title').textContent = '…';
+  $('.vs-caption').classList.add('on');
+  await sleep(30);
+  card.classList.remove('vs-hidden');
+  play(F.soundBet);
+  await sleep(2200);
+  const st = $('.vs-duo .st');
+  st.classList.remove('spin');
+  st.classList.add(job.win ? 'won' : 'lost');
+  $('.vs-title').classList.add(job.win ? 'win' : 'lose');
+  $('.vs-title').textContent = job.win
+    ? fill(F.textBetWin || 'WIN! +{n} box', { n: job.prize })
+    : (F.textBetLose || 'Lost…');
+  play(job.win ? F.soundReveal : F.soundLose);
+  reply(job.win ? F.msgBetWin : F.msgBetLose, { user: u ? u.n : job.login, star: label(job.id), n: job.prize });
+  await sleep(num(F.displaySeconds, 4) * 1000);
+  card.classList.add('vs-hidden');
+  await sleep(400);
+}
+
+async function playTop() {
+  const top = ranking().slice(0, num(F.topCount, 5));
+  if (!top.length) return;
+  const first = firstComplete();
+  const card = $('#vs-card');
+  resetCard('top');
+  card.style.setProperty('--tier', '#ffc531');
+  $('.vs-user').textContent = '';
+  $('.vs-title').textContent = F.textTop || 'Top collectors';
+  $('.vs-list').innerHTML = top.map((u, i) =>
+    '<div class="vs-row" style="animation-delay:' + (0.15 + i * 0.12) + 's">' +
+      '<span class="rk">' + (i + 1) + '</span>' +
+      '<span class="nm">' + esc(u.n) + (first === u ? '<small>' + esc(F.textFirstComplete || 'First to complete') + '</small>' : '') + '</span>' +
+      '<span class="sc">' + foundCount(u) + '/12' + (rainbowCount(u) ? '<em>✦ ' + rainbowCount(u) + '</em>' : '') + '</span>' +
+    '</div>').join('');
+  await sleep(30);
+  card.classList.remove('vs-hidden');
+  $('.vs-caption').classList.add('on');
+  await sleep(num(F.displaySeconds, 4) * 1000 + 2000);
+  card.classList.add('vs-hidden');
+  await sleep(400);
+  $('.vs-list').innerHTML = '';
+}
+
+/* ---------- HUD : objectif communautaire + vitrine ---------- */
+function renderGoal(count, reached) {
+  const box = $('.hud-goal');
+  if (!F.goalEnabled) return box.classList.add('vs-hidden');
+  const target = num(F.goalTarget, 500);
+  box.classList.remove('vs-hidden');
+  $('.hg-text').textContent = (F.textGoal || 'Community goal') + ' · ' + (F.goalText || '');
+  $('.hg-bar i').style.width = Math.min(100, (count / target) * 100) + '%';
+  $('.hg-num').textContent = count + ' / ' + target + ' ' + (F.textGoalUnit || 'boxes');
+  if (reached) {
+    box.classList.remove('reached'); void box.offsetWidth; box.classList.add('reached');
+    if (F.goalRepeat !== false) setTimeout(() => renderGoal(DATA.community.count, false), 4000);
+  }
+}
+function pullScore(job) { return TIERS.indexOf(STARS[job.idx].tier) * 2 + (job.rb ? 5 : 0); }
+function updateShowcase(job) {
+  if (F.showcaseEnabled === false) return;
+  const name = job.snap ? job.snap.n : job.login;
+  const row = (lbl, j, who) =>
+    '<span class="mini">' + starVisual(j.idx, j.rb, false) + '</span><span>' +
+    '<span class="lb">' + esc(lbl) + '</span><br><span class="tx">' + esc(who) + ' · ' +
+    esc((j.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + STARS[j.idx].name) + '</span></span>';
+  lastPull = { job, who: name };
+  if (!bestPull || pullScore(job) >= pullScore(bestPull.job)) bestPull = { job, who: name };
+  $('.hs-last').innerHTML = row(F.textLast || 'Last pull', lastPull.job, lastPull.who);
+  // la meilleure du live n'apparaît que si ce n'est pas la dernière tirée
+  $('.hs-best').innerHTML = bestPull.job === job ? '' : row(F.textBest || 'Best of the stream', bestPull.job, bestPull.who);
+  $('.hud-show').classList.remove('vs-hidden');
+}
+
+/* ---------- bannière + toast ---------- */
+let bannerTimer = null;
+function banner(html, seconds) {
+  const b = $('#vs-banner');
+  b.innerHTML = html;
+  b.classList.remove('vs-hidden');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.add('vs-hidden'), (seconds || 10) * 1000);
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#vs-toast');
+  t.textContent = msg;
+  t.classList.remove('vs-hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('vs-hidden'), 4500);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const escapeAttr = esc;
+
+</script>
+<script>
+{
+const FD={"cmdOpen": "!starbox", "cmdOpenAccess": "everyone", "cooldown": 60, "rewardId": "", "showRewardIds": false, "followEnabled": true, "subEnabled": true, "subBoxes": 1, "giftBoxTo": "recipient", "cheerEnabled": true, "bitsPerBox": 100, "tipEnabled": true, "tipPerBox": 5, "raidEnabled": false, "raidMinViewers": 5, "maxBoxesPerEvent": 5, "maxQueue": 50, "fastQueueAt": 4, "rateCommon": 60, "rateRare": 25, "rateEpic": 12, "rateLegendary": 3, "label_common": "Common", "tierColorCommon": "#b8b8c8", "label_rare": "Rare", "tierColorRare": "#4da3ff", "label_epic": "Epic", "tierColorEpic": "#b05cff", "label_legendary": "Legendary", "tierColorLegendary": "#ffc531", "rainbowEnabled": true, "rainbowChance": 3, "star1Name": "Ruby Star", "star1Color": "#ff4d5e", "star1Tier": "common", "star1Image": "", "star2Name": "Tangerine Star", "star2Color": "#ff8a3d", "star2Tier": "common", "star2Image": "", "star3Name": "Lemon Star", "star3Color": "#ffd84d", "star3Tier": "common", "star3Image": "", "star4Name": "Lime Star", "star4Color": "#9be15d", "star4Tier": "common", "star4Image": "", "star5Name": "Mint Star", "star5Color": "#3ddc97", "star5Tier": "common", "star5Image": "", "star6Name": "Sky Star", "star6Color": "#4dc3ff", "star6Tier": "common", "star6Image": "", "star7Name": "Ocean Star", "star7Color": "#3d6bff", "star7Tier": "rare", "star7Image": "", "star8Name": "Indigo Star", "star8Color": "#7a6bff", "star8Tier": "rare", "star8Image": "", "star9Name": "Violet Star", "star9Color": "#b05cff", "star9Tier": "rare", "star9Image": "", "star10Name": "Rose Star", "star10Color": "#ff5cc8", "star10Tier": "epic", "star10Image": "", "star11Name": "Pearl Star", "star11Color": "#f2f2ff", "star11Tier": "epic", "star11Image": "", "star12Name": "Gold Star", "star12Color": "#ffc531", "star12Tier": "legendary", "star12Image": "", "cmdInventory": "!stars", "cmdWho": "!who", "inventoryOnScreen": true, "cmdHelp": "!starhelp", "tradeEnabled": true, "cmdTrade": "!trade", "cmdAccept": "!accept", "cmdDecline": "!decline", "tradeOnlyDuplicates": false, "tradeTimeout": 90, "showTradeOffers": true, "giftEnabled": true, "cmdGift": "!gift", "giftOnlyDuplicates": false, "giftCooldown": 30, "betEnabled": true, "cmdBet": "!bet", "betOnlyDuplicates": true, "betWinChance": 45, "betWinBoxes": 1, "betCooldown": 120, "fuseEnabled": true, "cmdFuse": "!fuse", "fuseCost": 3, "fuseOnlyDuplicates": true, "pityEnabled": true, "pityAfter": 15, "pityTier": "epic", "cmdTop": "!top", "topCount": 5, "topOnScreen": true, "topCooldown": 30, "goalEnabled": true, "goalTarget": 500, "goalText": "Streamer plays a horror game", "goalRepeat": true, "cmdHappy": "!happyhour", "happyMinutes": 10, "happyEffect": "both", "happyRainbowMult": 3, "showcaseEnabled": true, "hudPosition": "top-left", "hudScale": 100, "cmdGive": "!givebox", "cmdReset": "!resetstars", "collectionId": "season1", "botEnabled": true, "jwtToken": "simulator", "botAnnounceReveals": false, "showErrorsOnScreen": true, "reminderMinutes": 15, "reminderTarget": "both", "reminderSeconds": 10, "bannerPosition": "top", "reminderText": "Collect all 12 stars! Type {open} to open a mystery box, {stars} to see your collection", "msgHelp": "@{user} {open}: open a box · {stars}: your collection · {who} 7: who has star #7 · {trade} @name 7: ask for a star · {gift} @name 3: give a star · {fuse}: turn {n} copies into a rarer star · {bet} 3: bet a copy · {top}: leaderboard. More: {help} trade / fuse / rainbow / bet", "msgHelpTrade": "@{user} TRADE: {trade} @name 7 → you ask @name for star #7, the widget offers one of your spare copies in return. {trade} 3 7 → you choose: give #3, get #7. The other viewer types {accept}. Find owners with {who} 7. Nothing to give? Ask nicely for a {gift}!", "msgHelpFuse": "@{user} FUSE: {fuse} turns {n} copies of the same star into 1 random star of the next rarity (Common → Rare → Epic → Legendary → Rainbow). You keep 1 copy, so you need {need}. {fuse} alone picks your most duplicated star, {fuse} 3 picks star #3.", "msgHelpRainbow": "@{user} RAINBOW ✦: each box has a {chance}% chance to give the shiny rainbow version of a star. It counts for your 12/12, and collecting all 12 rainbows makes you a RAINBOW MASTER. Add R to use one in a command: {trade} 5R 7, {bet} 5R.", "msgHelpBet": "@{user} BET: {bet} 3 risks 1 copy of star #3. {win}% chance to win {prize} new box(es), otherwise the copy is lost.", "msgHelpGift": "@{user} GIFT: {gift} @name 3 gives one of your star #3 to @name, nothing asked in return.", "msgInventory": "{user} — {found}/12 · Has: {list} · Missing: {missing}", "msgNoStars": "@{user} has no stars yet!", "msgWho": "{star} is owned by: {list}. Ask with {trade} @name {id}", "msgWhoNone": "@{user} nobody has {star} yet!", "msgWhoUsage": "@{user} usage: {who} 7 (who owns star #7)", "msgReveal": "{user} found {star} ({rarity})! {found}/12", "msgCooldown": "@{user} please wait {sec}s.", "msgNotEnough": "@{user} you need {need}x {star} for that.", "msgTradeUsage": "@{user} {trade} @name 7 → ask @name for star #7 (one of your spare copies is offered back) · {trade} 3 7 → offer #3 for #7 to anyone. Don't know who has it? {who} 7", "msgTradeOffer": "{user} offers {give} for {want}{target}. Type {accept} to accept or {decline} to refuse!", "msgTradeDone": "Trade done! {other} gave {give} to {user} for {want}.", "msgTradeFailed": "@{user} this trade is no longer possible.", "msgTradeCancelled": "@{user} your trade offer was cancelled.", "msgTradeDeclined": "@{user} declined the trade.", "msgTradeMissing": "@{user} {target} doesn't have {star}. Check who does with {who}", "msgTradeNothing": "@{user} you have no spare copy to offer yet (you need a star twice). Open more boxes, or choose yourself: {trade} 3 7", "msgGiftUsage": "@{user} usage: {gift} @name 3 (give one star #3 to @name)", "msgGiftDone": "{user} gave {star} to {target}!", "msgNoOffer": "@{user} no trade offer for you right now. Make one: {trade} @name 7", "msgBetUsage": "@{user} usage: {cmd} 3 (bet one copy of star #3)", "msgBetWin": "{user} bet {star} and WON {n} box(es)!", "msgBetLose": "{user} bet {star} and lost it…", "msgFuseUsage": "@{user} {fuse} → uses {n} copies of your most duplicated star to get 1 random star of the next rarity. {fuse} 3 → choose star #3 (you need {need}, you keep 1). Rainbow stars can't be fused.", "msgFuseNone": "@{user} to fuse you need {need} copies of the same star (you keep 1). Your most copies: {best}. Open more boxes!", "msgTop": "Top collectors: {list}", "msgHappyStart": "HAPPY HOUR! {effect} for {min} minutes. Type {open}!", "msgHappyEnd": "Happy hour is over. Thanks for playing!", "msgGoalReached": "COMMUNITY GOAL REACHED: {goal}!", "position": "bottom-right", "scale": 55, "displaySeconds": 4, "showCollectionAfterReveal": true, "fullAnimFrom": "all", "feedQueueAt": 1, "feedSeconds": 6, "feedMax": 4, "showIds": true, "fontName": "Space Grotesk", "textColor": "#ffffff", "showPanel": true, "panelColor": "rgba(14,14,28,0.82)", "boxColor": "#6c5cff", "ribbonColor": "#ff6b5c", "showBow": true, "boxPattern": "none", "boxPatternOpacity": 25, "boxTexture": "", "textOpened": "opened a box!", "textNew": "New!", "textDuplicate": "Duplicate", "textRainbow": "Rainbow", "textComplete": "COLLECTION COMPLETE!", "textRainbowMaster": "RAINBOW MASTER!", "textCollection": "Star collection", "textOffers": "offers", "textTradeDone": "Trade complete!", "textGiftDone": "Gift!", "textFused": "fused {n}x {star}!", "textFusion": "Fusion", "textNone": "none", "textGuaranteed": "Guaranteed!", "textTop": "Top collectors", "textFirstComplete": "First to complete", "textGoal": "Community goal", "textGoalUnit": "boxes", "textGoalReached": "GOAL REACHED!", "textHappy": "HAPPY HOUR", "textHappyBoxes": "x2 boxes", "textHappyRainbow": "rainbow x{m}", "textLast": "Last pull", "textBest": "Best of the stream", "textBets": "bets", "textBetWin": "WIN! +{n} box", "textBetLose": "Lost…", "soundOpen": "", "soundReveal": "", "soundLegendary": "", "soundTrade": "", "soundBet": "", "soundLose": "", "volume": 50, "testOpen": "", "testRainbow": "", "testInventory": "", "testReminder": "", "testTop": "", "testGoal": "", "testHappy": "", "testResetAll": ""};
+const PEOPLE=['PixelFox','NovaCat','LunaByte'];let cur=0;
+const whoEl=document.getElementById('who');
+const drawWho=()=>{whoEl.innerHTML=PEOPLE.map((p,i)=>'<button type="button" class="'+(i===cur?'on':'')+'" data-i="'+i+'">'+p+'</button>').join('')};
+whoEl.addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){cur=+i;drawWho()}});drawWho();
+window.me=()=>PEOPLE[cur];window.other=()=>PEOPLE[(cur+1)%PEOPLE.length];
+const fit=()=>{const s=document.getElementById('screen');document.getElementById('inner').style.transform='scale('+(s.clientWidth/1920)+')'};
+new ResizeObserver(fit).observe(document.getElementById('screen'));fit();
+const fire=(listener,event)=>dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));
+window.btn=f=>fire('widget-button',{field:f});
+window.ev=(l,e)=>{fire(l,e);addChat('— event',l.replace('-latest','')+' from '+e.name,false)};
+window.chat=(text,asBroadcaster)=>{if(!text)return;const name=asBroadcaster?'Streamer':me();const mod=document.getElementById('mod').checked;
+  const badges=asBroadcaster?[{type:'broadcaster'}]:(mod?[{type:'moderator'}]:[]);
+  addChat(name,text,false);
+  fire('message',{data:{text,nick:name.toLowerCase(),displayName:name,badges,tags:{mod:mod?'1':'0'}}})};
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('msg');chat(i.value.trim());i.value=''});
+window.rush=()=>['Kiwi_TV','MrToast','Zephyr','Mochi','Ravn'].forEach((n,i)=>setTimeout(()=>{addChat(n,'!starbox');
+  fire('message',{data:{text:'!starbox',nick:n.toLowerCase(),displayName:n,badges:[],tags:{}}})},i*150));
+window.fill40=()=>{const u=getUser(me());for(let i=0;i<40;i++){const idx=rollStar();u.c[idx]++;if(Math.random()<.05)u.r[idx]++}save();
+  addChat('— simulator','40 silent boxes given to '+me(),false)};
+
+window.fillAll=()=>{PEOPLE.forEach(p=>{const u=getUser(p);for(let i=0;i<40;i++){const idx=rollStar();u.c[idx]++;if(Math.random()<.05)u.r[idx]++}});save();
+  addChat('— simulator','40 silent boxes given to '+PEOPLE.join(', '),false)};
+const U=n=>DATA.users[n.toLowerCase()];
+window.pickWant=()=>{const a=U(me()),b=U(other());if(!b)return 1;for(let i=0;i<12;i++){if(b.c[i]+b.r[i]>0&&(!a||a.c[i]+a.r[i]===0))return i+1}
+  for(let i=0;i<12;i++){if(b.c[i]>0)return i+1}return 1};
+window.pickSpare=()=>{const a=U(me());if(!a)return 1;let best=0;for(let i=1;i<12;i++)if(a.c[i]>a.c[best])best=i;return best+1};
+dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:FD,channel:{username:'streamer',id:'sim-channel'}}}));
+}
+</script>
+</body></html>

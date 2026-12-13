@@ -1,0 +1,72 @@
+<div id="vs-root">
+  <div id="vs-stage">
+    <div id="vs-col">
+    <!-- fil compact : les ouvertures s'empilent en petites lignes quand ça s'enchaîne -->
+    <div id="vs-feed"></div>
+    <div id="vs-card" class="vs-hidden vs-gone">
+      <div class="vs-box">
+        <div class="vs-burst"></div>
+        <div class="vs-rays"></div>
+        <!-- fusion : les exemplaires plongent dans la boîte -->
+        <div class="vs-fuse"></div>
+        <!-- intérieur (derrière l'étoile) -->
+        <svg class="vs-back" viewBox="0 0 260 260">
+          <polygon class="b-in" points="30,110 70,85 230,85 190,110"/>
+        </svg>
+        <!-- l'étoile sort d'ici -->
+        <div class="vs-prize"></div>
+        <!-- face avant + côté (devant l'étoile) -->
+        <svg class="vs-front" viewBox="0 0 260 260">
+          <defs><pattern id="vs-pat" patternUnits="userSpaceOnUse" width="20" height="20"></pattern></defs>
+          <polygon class="b-side" points="190,110 230,85 230,225 190,250"/>
+          <rect class="b-front" x="30" y="110" width="160" height="140" rx="4"/>
+          <rect class="b-pat" x="30" y="110" width="160" height="140" rx="4" fill="url(#vs-pat)"/>
+          <rect class="b-rib" x="100" y="110" width="20" height="140"/>
+          <polygon class="b-rib-side" points="205,101 215,95 215,234 205,241"/>
+          <text class="b-q" x="110" y="200" text-anchor="middle">?</text>
+        </svg>
+        <!-- couvercle -->
+        <svg class="vs-lid" viewBox="0 0 260 260">
+          <polygon class="l-top" points="22,104 66,76 238,76 194,104"/>
+          <polygon class="b-pat" points="22,104 66,76 238,76 194,104" fill="url(#vs-pat)"/>
+          <polygon class="l-side" points="194,104 238,76 238,98 194,126"/>
+          <rect class="l-front" x="22" y="104" width="172" height="22" rx="3"/>
+          <polygon class="b-rib" points="100,104 120,104 164,76 144,76"/>
+          <rect class="b-rib" x="100" y="104" width="20" height="22"/>
+          <g class="b-bowg">
+            <ellipse class="b-bow" cx="118" cy="80" rx="17" ry="10" transform="rotate(-18 118 80)"/>
+            <ellipse class="b-bow" cx="146" cy="80" rx="17" ry="10" transform="rotate(18 146 80)"/>
+            <circle class="b-knot" cx="132" cy="86" r="7"/>
+          </g>
+        </svg>
+      </div>
+      <!-- échange / pari -->
+      <div class="vs-duo"></div>
+      <!-- classement -->
+      <div class="vs-list"></div>
+      <div class="vs-caption">
+        <div class="vs-user"></div>
+        <div class="vs-title"></div>
+        <div class="vs-meta"></div>
+      </div>
+      <div class="vs-slots"></div>
+      <div class="vs-complete"></div>
+    </div>
+    </div>
+    <!-- HUD permanent : happy hour, objectif communautaire, vitrine -->
+    <div id="vs-hud">
+      <div class="hud-box hud-happy vs-hidden"><span class="hh-title"></span><span class="hh-time"></span></div>
+      <div class="hud-box hud-goal vs-hidden">
+        <div class="hg-text"></div>
+        <div class="hg-bar"><i></i></div>
+        <div class="hg-num"></div>
+      </div>
+      <div class="hud-box hud-show vs-hidden">
+        <div class="hs-row hs-last"></div>
+        <div class="hs-row hs-best"></div>
+      </div>
+    </div>
+    <div id="vs-banner" class="vs-hidden"></div>
+    <div id="vs-toast" class="vs-hidden"></div>
+  </div>
+</div>
