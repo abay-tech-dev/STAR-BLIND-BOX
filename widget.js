@@ -1,6 +1,6 @@
 /* =========================================================
    Vantra Studio — Star Blind Box (StreamElements custom widget)
-   v0.5 — raretés, Rainbow, échanges (auto), cadeaux, !who, paris,
+   v0.5 — raretés, échanges (auto), cadeaux, !who, paris,
           fusion (auto), garantie, aide détaillée, classement, objectif communautaire,
           happy hour, vitrine, rappels, bot du chat, personnalisation
    ========================================================= */
@@ -9,7 +9,7 @@ const TIERS = ['common', 'rare', 'epic', 'legendary'];
 
 let F = {};                 // fieldData
 let DATA = { users: {}, community: { count: 0, times: 0 } };
-// users: { login: { n: nom affiché, c: [12], r: [12] rainbow, p: compteur garantie, t: date collection complète } }
+// users: { login: { n: nom affiché, c: [12], p: compteur garantie, t: date collection complète } }
 let STORE_KEY = 'vantraStarBox_season1';
 let STARS = [];             // [{ name, color, tier, img }]
 let TIER_COLORS = {};
@@ -22,7 +22,6 @@ let busy = false;
 const cooldowns = {};       // { 'open:login': ts, 'bet:login': ts }
 let offers = [];            // échanges en attente
 let saveTimer = null;
-let gradId = 0;
 let happyUntil = 0;         // fin de la happy hour (ms)
 let happyTimer = null;
 let lastPull = null;        // vitrine : dernière étoile tirée
@@ -169,7 +168,6 @@ function onButton(field) {
   const testers = ['TestViewer', 'PixelFox', 'NovaCat', 'LunaByte'];
   const who = testers[Math.floor(Math.random() * testers.length)];
   if (field === 'testOpen') grantBoxes(who, 1, 'test');
-  if (field === 'testRainbow') grantBoxes(who, 1, 'test', true);
   if (field === 'testInventory') { grantBoxes(who, 0); enqueue({ type: 'inventory', login: who.toLowerCase() }); }
   if (field === 'testReminder') showReminder();
   if (field === 'testHappy') startHappy(num(F.happyMinutes, 10));
@@ -261,8 +259,7 @@ function cmdInventory(login, display, args) {
   const missing = [];
   STARS.forEach((s, i) => {
     if (u.c[i]) list.push('#' + (i + 1) + ' ' + s.name + (u.c[i] > 1 ? ' x' + u.c[i] : ''));
-    if (u.r[i]) list.push('#' + (i + 1) + 'R ' + s.name + ' ✦' + (u.r[i] > 1 ? ' x' + u.r[i] : ''));
-    if (!u.c[i] && !u.r[i]) missing.push('#' + (i + 1));
+    if (!u.c[i]) missing.push('#' + (i + 1));
   });
   say(fill(F.msgInventory, {
     user: u.n, found: foundCount(u), list: list.join(', '),
@@ -294,14 +291,13 @@ function cmdWho(display, args) {
    L'autre viewer tape !accept (ou !decline). */
 const tradeNeed = () => (F.tradeOnlyDuplicates ? 2 : 1);
 
-// choisit automatiquement ce que je donne : seulement des étoiles en double (jamais mon dernier exemplaire,
-// jamais une Rainbow), en priorité une qui manque à l'autre viewer, puis celle que j'ai le plus
+// choisit automatiquement ce que je donne : seulement des étoiles en double (jamais mon dernier exemplaire), en priorité une qui manque à l'autre viewer, puis celle que j'ai le plus
 function autoGive(u, want, other) {
   const picks = [];
   STARS.forEach((s, i) => {
-    if (u.c[i] >= 2 && !(i === want.i && !want.rb)) {
-      const theyMiss = other ? (other.c[i] + other.r[i] === 0 ? 1 : 0) : 0;
-      picks.push({ id: { i, rb: false, key: String(i) }, score: theyMiss * 100 + u.c[i] });
+    if (u.c[i] >= 2 && i !== want.i) {
+      const theyMiss = other ? (other.c[i] === 0 ? 1 : 0) : 0;
+      picks.push({ id: { i }, score: theyMiss * 100 + u.c[i] });
     }
   });
   picks.sort((a, b) => b.score - a.score);
@@ -333,7 +329,7 @@ function cmdTrade(login, display, args) {
     give = u ? autoGive(u, want, other) : null;
     if (!give) return reply(F.msgTradeNothing, vars, true);
   }
-  if (give.key === want.key) return reply(F.msgTradeUsage, vars, true);
+  if (give.i === want.i) return reply(F.msgTradeUsage, vars, true);
   if (!u || owned(u, give) < tradeNeed()) {
     return reply(F.msgNotEnough, { user: display, need: tradeNeed(), star: label(give) }, true);
   }
@@ -438,7 +434,7 @@ function cmdGift(login, display, args, staff) {
 /* ---------- !fuse [id] : X exemplaires d'une même étoile -> 1 étoile au hasard de la rareté au-dessus ----------
    !fuse    -> le widget choisit l'étoile que le viewer a le plus en double
    !fuse 3  -> le viewer choisit l'étoile #3
-   Commune -> Rare -> Épique -> Légendaire -> (fusion de légendaires) version Rainbow */
+   Commune -> Rare -> Épique -> Légendaire (rareté maximale : pas de fusion) */
 const fuseCost = () => num(F.fuseCost, 3);
 const fuseNeed = () => fuseCost() + (F.fuseOnlyDuplicates !== false ? 1 : 0);   // on garde 1 exemplaire
 
@@ -447,7 +443,7 @@ function cmdFuse(login, display, args) {
   const u = DATA.users[login];
   const vars = cmdVars({ user: display, n: fuseCost(), need: fuseNeed() });
   let id = parseId(args[0]);
-  if (args[0] && (!id || id.rb)) return reply(F.msgFuseUsage, vars, true);
+  if (args[0] && !id) return reply(F.msgFuseUsage, vars, true);
   if (!id) {
     // choix automatique : l'étoile qui a le plus d'exemplaires (à égalité, la moins rare)
     let best = -1;
@@ -455,39 +451,38 @@ function cmdFuse(login, display, args) {
       if (best < 0 || u.c[i] > u.c[best] || (u.c[i] === u.c[best] && TIERS.indexOf(s.tier) < TIERS.indexOf(STARS[best].tier))) best = i;
     });
     if (best < 0 || u.c[best] < fuseNeed()) {
-      const bestTxt = best >= 0 && u.c[best] > 0 ? label({ i: best, rb: false }) + ' x' + u.c[best] : (F.textNone || 'none');
+      const bestTxt = best >= 0 && u.c[best] > 0 ? label({ i: best }) + ' x' + u.c[best] : (F.textNone || 'none');
       return reply(F.msgFuseNone, Object.assign(vars, { best: bestTxt }), true);
     }
-    id = { i: best, rb: false, key: String(best) };
+    id = { i: best };
   }
   if (!u || owned(u, id) < fuseNeed()) {
     return reply(F.msgNotEnough, { user: display, need: fuseNeed(), star: label(id) }, true);
   }
-  // rareté cible : la suivante qui contient au moins une étoile ; au sommet -> version Rainbow
+  // rareté cible : la suivante qui contient au moins une étoile ; au sommet -> pas de fusion
   let target = null;
   for (let t = TIERS.indexOf(STARS[id.i].tier) + 1; t < TIERS.length; t++) {
     if (STARS.some((s) => s.tier === TIERS[t])) { target = TIERS[t]; break; }
   }
+  if (!target) return reply(F.msgFuseMax, vars, true);
   add(u, id, -fuseCost());
   grantBoxes(display, 1, 'fuse', {
-    exactTier: target || STARS[id.i].tier,
-    rainbow: !target,
+    exactTier: target,
     fuse: { idx: id.i, n: fuseCost() },
     verb: fill(F.textFused || 'fused {n}x {star}!', { n: fuseCost(), star: STARS[id.i].name })
   });
 }
 
-/* ---------- !starhelp [trade|fuse|rainbow|bet|gift] ---------- */
+/* ---------- !starhelp [trade|fuse|bet|gift] ---------- */
 function cmdHelp(display, args) {
   const topic = (args[0] || '').toLowerCase().replace(/^!/, '');
   const vars = cmdVars({
     user: display, n: fuseCost(), need: fuseNeed(),
-    chance: num(F.rainbowChance, 3), win: num(F.betWinChance, 45), prize: num(F.betWinBoxes, 1)
+    win: num(F.betWinChance, 45), prize: num(F.betWinBoxes, 1)
   });
   const map = {
     trade: F.msgHelpTrade, accept: F.msgHelpTrade, who: F.msgHelpTrade,
     fuse: F.msgHelpFuse, fusion: F.msgHelpFuse,
-    rainbow: F.msgHelpRainbow, r: F.msgHelpRainbow, shiny: F.msgHelpRainbow,
     bet: F.msgHelpBet, gift: F.msgHelpGift
   };
   reply(map[topic] || F.msgHelp, vars, true);
@@ -499,7 +494,6 @@ function ranking() {
     .filter((u) => foundCount(u) > 0)
     .sort((a, b) =>
       foundCount(b) - foundCount(a) ||
-      rainbowCount(b) - rainbowCount(a) ||
       (a.t || Infinity) - (b.t || Infinity) ||
       totalCount(b) - totalCount(a));
 }
@@ -513,7 +507,7 @@ function cmdTop(staff) {
   lastTop = Date.now();
   const top = ranking().slice(0, num(F.topCount, 5));
   if (!top.length) return;
-  const list = top.map((u, i) => (i + 1) + '. ' + u.n + ' ' + foundCount(u) + '/12' + (rainbowCount(u) ? ' ✦' + rainbowCount(u) : '')).join(' · ');
+  const list = top.map((u, i) => (i + 1) + '. ' + u.n + ' ' + foundCount(u) + '/12').join(' · ');
   say(fill(F.msgTop, { list }));
   if (F.topOnScreen !== false) enqueue({ type: 'top' });
 }
@@ -549,10 +543,7 @@ function endHappy() {
   if (was) say(F.msgHappyEnd);
 }
 function happyEffectText() {
-  const e = F.happyEffect || 'both';
-  const x2 = F.textHappyBoxes || 'x2 boxes';
-  const rb = fill(F.textHappyRainbow || 'rainbow x{m}', { m: num(F.happyRainbowMult, 3) });
-  return e === 'boxes' ? x2 : e === 'rainbow' ? rb : x2 + ' + ' + rb;
+  return F.textHappyBoxes || 'x2 boxes';
 }
 
 /* ---------- !resetstars ---------- */
@@ -574,32 +565,29 @@ function cmdReset(target, role) {
    ========================================================= */
 function fixUser(u) {
   if (!u.c) u.c = new Array(12).fill(0);
-  if (!u.r) u.r = new Array(12).fill(0);
   if (!u.p) u.p = 0;
   return u;
 }
 function getUser(displayName) {
   const login = String(displayName).toLowerCase();
-  const u = DATA.users[login] || (DATA.users[login] = { n: displayName, c: new Array(12).fill(0), r: new Array(12).fill(0) });
+  const u = DATA.users[login] || (DATA.users[login] = { n: displayName, c: new Array(12).fill(0) });
   fixUser(u);
   u.n = displayName;
   return u;
 }
-// "5" -> étoile 5, "5R" -> étoile 5 version rainbow
+// "5" ou "#5" -> étoile 5
 function parseId(s) {
-  const m = /^#?(\d{1,2})(r?)$/i.exec(String(s || '').trim());
+  const m = /^#?(\d{1,2})$/.exec(String(s || '').trim());
   if (!m) return null;
   const i = Number(m[1]) - 1;
   if (i < 0 || i > 11) return null;
-  const rb = !!m[2];
-  return { i, rb, key: i + (rb ? 'r' : '') };
+  return { i };
 }
-const owned = (u, id) => (id.rb ? u.r[id.i] : u.c[id.i]) || 0;
-const add = (u, id, n) => { (id.rb ? u.r : u.c)[id.i] = Math.max(0, owned(u, id) + n); };
-const label = (id) => '#' + (id.i + 1) + (id.rb ? 'R ' : ' ') + STARS[id.i].name + (id.rb ? ' ✦' : '');
-const foundCount = (u) => STARS.filter((s, i) => u.c[i] + u.r[i] > 0).length;
-const rainbowCount = (u) => u.r.filter((x) => x > 0).length;
-const totalCount = (u) => u.c.reduce((a, x) => a + x, 0) + u.r.reduce((a, x) => a + x, 0);
+const owned = (u, id) => u.c[id.i] || 0;
+const add = (u, id, n) => { u.c[id.i] = Math.max(0, owned(u, id) + n); };
+const label = (id) => '#' + (id.i + 1) + ' ' + STARS[id.i].name;
+const foundCount = (u) => STARS.filter((s, i) => u.c[i] > 0).length;
+const totalCount = (u) => u.c.reduce((a, x) => a + x, 0);
 const cmdVars = (v) => Object.assign({
   open: F.cmdOpen, stars: F.cmdInventory, trade: F.cmdTrade, accept: F.cmdAccept, bet: F.cmdBet,
   fuse: F.cmdFuse, top: F.cmdTop, help: F.cmdHelp,
@@ -635,30 +623,25 @@ function rollStar(minTier, exactTier) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-// opts : { rainbow: bool, exactTier: 'epic', verb: 'texte après le pseudo', fuse: { idx, n } }
+// opts : { exactTier: 'epic', verb: 'texte après le pseudo', fuse: { idx, n } }
 function grantBoxes(displayName, count, source, opts) {
   opts = opts || {};
   if (!displayName) return;
   const u = getUser(String(displayName).replace(/^@/, ''));
   const login = u.n.toLowerCase();
   const happy = happyOn() && !['fuse', 'test', 'gift', 'bet'].includes(source);
-  const eff = F.happyEffect || 'both';
   let n = Math.min(count, num(F.maxBoxesPerEvent, 5));
-  if (happy && eff !== 'rainbow') n *= 2;
-  let rbChance = num(F.rainbowChance, 3);
-  if (happy && eff !== 'boxes') rbChance *= num(F.happyRainbowMult, 3);
+  if (happy) n *= 2;
   const pityTier = F.pityTier || 'epic';
 
   for (let k = 0; k < n; k++) {
     if (queue.length >= num(F.maxQueue, 50)) break;
     const before = foundCount(u);
-    const beforeRb = rainbowCount(u);
     // garantie anti-malchance
     const pity = !opts.exactTier && F.pityEnabled !== false && u.p + 1 >= num(F.pityAfter, 15);
     const idx = rollStar(pity ? pityTier : null, opts.exactTier);
     if (TIERS.indexOf(STARS[idx].tier) >= TIERS.indexOf(pityTier)) u.p = 0; else u.p += 1;
-    const rb = !!opts.rainbow || (F.rainbowEnabled !== false && Math.random() * 100 < rbChance);
-    const id = { i: idx, rb, key: idx + (rb ? 'r' : '') };
+    const id = { i: idx };
     add(u, id, 1);
     if (!u.t && foundCount(u) === 12) u.t = Date.now();
     // objectif communautaire
@@ -672,14 +655,13 @@ function grantBoxes(displayName, count, source, opts) {
       }
     }
     const job = {
-      type: 'open', login, idx, rb, pity, verb: opts.verb, happy, fuse: opts.fuse || null,
+      type: 'open', login, idx, pity, verb: opts.verb, happy, fuse: opts.fuse || null,
       goalCount: goalReached ? num(F.goalTarget, 500) : DATA.community.count, goalReached,
       isNew: owned(u, id) === 1,
       copies: owned(u, id),
       found: foundCount(u),
       completed: before < 12 && foundCount(u) === 12,
-      rainbowMaster: beforeRb < 12 && rainbowCount(u) === 12,
-      snap: { n: u.n, c: u.c.slice(), r: u.r.slice() }   // état de la collection à ce moment-là
+      snap: { n: u.n, c: u.c.slice() }   // état de la collection à ce moment-là
     };
     enqueue(job);
     if (F.botAnnounceReveals) {
@@ -773,15 +755,15 @@ async function runFeed() {
 
 // grande animation ou simple ligne dans le fil compact ?
 function useFeed(job) {
-  if (job.completed || job.rainbowMaster || job.goalReached || job.fuse) return false;
+  if (job.completed || job.goalReached || job.fuse) return false;
   const tier = TIERS.indexOf(STARS[job.idx].tier);
   const from = F.fullAnimFrom || 'all';
   const minTier = from === 'all' ? 0 : TIERS.indexOf(from);
-  if (tier < minTier && !job.rb) return true;
+  if (tier < minTier) return true;
   // une animation tourne déjà (ou attend) : la boîte part directement dans le fil, en parallèle.
-  // Seules les légendaires et les rainbow gardent la grande animation.
+  // Seules les légendaires gardent la grande animation.
   const pending = queue.length + (busy ? 1 : 0);
-  if (pending >= num(F.feedQueueAt, 1) && tier < TIERS.length - 1 && !job.rb) return true;
+  if (pending >= num(F.feedQueueAt, 1) && tier < TIERS.length - 1) return true;
   return false;
 }
 
@@ -790,10 +772,10 @@ function playFeed(job) {
   const feed = $('#vs-feed');
   const row = document.createElement('div');
   row.className = 'vs-row-f';
-  row.style.setProperty('--tier', job.rb ? '#ffffff' : TIER_COLORS[star.tier]);
-  row.innerHTML = '<span class="mini">' + starVisual(job.idx, job.rb, false) + '</span>' +
+  row.style.setProperty('--tier', TIER_COLORS[star.tier]);
+  row.innerHTML = '<span class="mini">' + starVisual(job.idx, false) + '</span>' +
     '<span class="tx">' + esc(job.snap ? job.snap.n : job.login) + ' · <b>' +
-    esc((job.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + star.name) + '</b></span>' +
+    esc(star.name) + '</b></span>' +
     (job.isNew ? '<span class="tg">' + esc(F.textNew || 'New!') + '</span>' : '');
   feed.appendChild(row);
   const max = num(F.feedMax, 4);
@@ -833,42 +815,32 @@ function starPoints(cx, cy, R, r) {
   return pts.join(' ');
 }
 
-function starSVG(color, rainbow) {
+function starSVG(color) {
   const pts = starPoints(50, 52, 46, 20);
-  if (rainbow) {
-    const id = 'vsrb' + (gradId++);
-    return '<svg class="rainbow" viewBox="0 0 100 100"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#ff4d5e"/><stop offset=".2" stop-color="#ff8a3d"/><stop offset=".4" stop-color="#ffd84d"/>' +
-      '<stop offset=".6" stop-color="#3ddc97"/><stop offset=".8" stop-color="#4dc3ff"/><stop offset="1" stop-color="#b05cff"/>' +
-      '</linearGradient></defs><polygon points="' + pts + '" fill="url(#' + id + ')" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
-  }
   return '<svg viewBox="0 0 100 100"><polygon points="' + pts + '" fill="' + color +
     '" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 }
 
-function starVisual(idx, rainbow, missing) {
+function starVisual(idx, missing) {
   const s = STARS[idx];
-  if (s.img) return '<img src="' + escapeAttr(s.img) + '" alt=""' + (rainbow ? ' class="rainbow" style="animation:vs-hue 2.5s linear infinite"' : '') + '>';
-  return starSVG(missing ? '#9a9aae' : s.color, rainbow && !missing);
+  if (s.img) return '<img src="' + escapeAttr(s.img) + '" alt="">';
+  return starSVG(missing ? '#9a9aae' : s.color);
 }
 
 function renderSlots(login, freshIdx, snap) {
   const u = snap || DATA.users[login];
   const c = u ? u.c : new Array(12).fill(0);
-  const r = u ? u.r : new Array(12).fill(0);
   let html = '';
   STARS.forEach((s, i) => {
-    const total = c[i] + r[i];
+    const total = c[i];
     const has = total > 0;
     const cls = 'vs-slot' + (has ? '' : ' missing') + (i === freshIdx ? ' fresh' : '');
-    html += '<div class="' + cls + '">' + starVisual(i, !c[i] && r[i] > 0, !has) +
+    html += '<div class="' + cls + '">' + starVisual(i, !has) +
       (F.showIds !== false ? '<span class="vs-id">' + (i + 1) + '</span>' : '') +
-      (r[i] > 0 ? '<span class="vs-rbdot"></span>' : '') +
       (total > 1 ? '<span class="vs-count">x' + total + '</span>' : '') + '</div>';
   });
   const found = u ? foundCount(u) : 0;
-  const rbs = u ? rainbowCount(u) : 0;
-  html += '<div class="vs-progress">' + found + ' / 12' + (rbs ? ' · ✦ ' + rbs + ' / 12' : '') + '</div>';
+  html += '<div class="vs-progress">' + found + ' / 12</div>';
   return html;
 }
 
@@ -907,16 +879,14 @@ async function playOpen(job, fast) {
 
   resetCard('open');
   if (fast) card.classList.add('fast');
-  if (job.rb) card.classList.add('is-rainbow');
-  card.style.setProperty('--tier', job.rb ? '#ffffff' : TIER_COLORS[star.tier]);
-  $('.vs-prize').style.setProperty('--prize-glow', job.rb ? '#ffffff' : star.color);
-  $('.vs-prize').innerHTML = starVisual(job.idx, job.rb, false);
+  card.style.setProperty('--tier', TIER_COLORS[star.tier]);
+  $('.vs-prize').style.setProperty('--prize-glow', star.color);
+  $('.vs-prize').innerHTML = starVisual(job.idx, false);
   $('.vs-user').textContent = (job.snap ? job.snap.n : job.login) + ' ' + (job.verb || F.textOpened || 'opened a box!');
-  $('.vs-title').innerHTML = '<span style="color:' + (job.rb ? '#fff' : star.color) + '">' +
-    esc((job.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + star.name) + '</span>';
+  $('.vs-title').innerHTML = '<span style="color:' + star.color + '">' +
+    esc(star.name) + '</span>';
   $('.vs-meta').innerHTML =
     '<span class="vs-pill">' + esc(F['label_' + star.tier] || star.tier) + '</span>' +
-    (job.rb ? '<span class="vs-pill rb">✦ ' + esc(F.textRainbow || 'Rainbow') + '</span>' : '') +
     (job.fuse ? '<span class="vs-pill fz">' + esc(F.textFusion || 'Fusion') + '</span>' : '') +
     (job.pity ? '<span class="vs-pill">' + esc(F.textGuaranteed || 'Guaranteed!') + '</span>' : '') +
     (job.isNew
@@ -932,7 +902,7 @@ async function playOpen(job, fast) {
     let h = '';
     for (let j = 0; j < n; j++) {
       const dx = (j - (n - 1) / 2) * 80;
-      h += '<div class="fs" style="--dx:' + dx + 'px;--d:' + (j * 0.12) + 's">' + starVisual(job.fuse.idx, false, false) + '</div>';
+      h += '<div class="fs" style="--dx:' + dx + 'px;--d:' + (j * 0.12) + 's">' + starVisual(job.fuse.idx, false) + '</div>';
     }
     fz.innerHTML = h;
     const keepT = $('.vs-title').innerHTML, keepM = $('.vs-meta').innerHTML;
@@ -958,7 +928,7 @@ async function playOpen(job, fast) {
   // 2. suspense : plus c'est rare, plus ça tremble longtemps
   box.classList.remove('drop');
   box.classList.add('shake');
-  await sleep((900 + TIERS.indexOf(star.tier) * 450 + (job.rb ? 450 : 0)) * k);
+  await sleep((900 + TIERS.indexOf(star.tier) * 450) * k);
 
   // 3. ouverture : le couvercle saute, l'étoile sort de la boîte
   box.classList.remove('shake');
@@ -967,8 +937,8 @@ async function playOpen(job, fast) {
   $('.vs-prize').classList.add('on');
   await sleep(fast ? 350 : 750);
   $('.vs-burst').classList.add('on');
-  if (star.tier !== 'common' || job.rb) $('.vs-rays').classList.add('on');
-  play((star.tier === 'legendary' || job.rb) && F.soundLegendary ? F.soundLegendary : F.soundReveal);
+  if (star.tier !== 'common') $('.vs-rays').classList.add('on');
+  play(star.tier === 'legendary' && F.soundLegendary ? F.soundLegendary : F.soundReveal);
   await sleep(650 * k);
   $('.vs-caption').classList.add('on');
   await sleep(400 * k);
@@ -982,9 +952,9 @@ async function playOpen(job, fast) {
     say(fill(F.msgGoalReached, { goal: F.goalText || '' }));
     play(F.soundLegendary);
   }
-  if (job.completed || job.rainbowMaster) {
+  if (job.completed) {
     await sleep(600);
-    $('.vs-complete').textContent = job.rainbowMaster ? (F.textRainbowMaster || 'RAINBOW MASTER!') : (F.textComplete || 'COLLECTION COMPLETE!');
+    $('.vs-complete').textContent = F.textComplete || 'COLLECTION COMPLETE!';
     $('.vs-complete').classList.add('on');
     play(F.soundLegendary);
     hold += 2500;
@@ -1013,11 +983,11 @@ async function playInventory(job) {
 }
 
 function miniStar(id) {
-  return '<span class="bn-st">' + starVisual(id.i, id.rb, false) + '</span>';
+  return '<span class="bn-st">' + starVisual(id.i, false) + '</span>';
 }
 
 function itemHTML(name, id) {
-  return '<div class="vs-item in"><div class="st">' + starVisual(id.i, id.rb, false) + '</div>' +
+  return '<div class="vs-item in"><div class="st">' + starVisual(id.i, false) + '</div>' +
     '<div class="who">' + esc(name) + '</div><div class="what">' + esc(label(id)) + '</div></div>';
 }
 
@@ -1075,7 +1045,7 @@ async function playBet(job) {
   resetCard('bet');
   card.style.setProperty('--tier', job.win ? '#3ddc97' : '#ff4d5e');
   $('.vs-duo').innerHTML = '<div class="vs-item in" style="width:auto"><div class="st spin" style="width:170px;height:170px">' +
-    starVisual(job.id.i, job.id.rb, false) + '</div></div>';
+    starVisual(job.id.i, false) + '</div></div>';
   $('.vs-user').textContent = (u ? u.n : job.login) + ' ' + (F.textBets || 'bets') + ' ' + label(job.id);
   $('.vs-title').textContent = '…';
   $('.vs-caption').classList.add('on');
@@ -1110,7 +1080,7 @@ async function playTop() {
     '<div class="vs-row" style="animation-delay:' + (0.15 + i * 0.12) + 's">' +
       '<span class="rk">' + (i + 1) + '</span>' +
       '<span class="nm">' + esc(u.n) + (first === u ? '<small>' + esc(F.textFirstComplete || 'First to complete') + '</small>' : '') + '</span>' +
-      '<span class="sc">' + foundCount(u) + '/12' + (rainbowCount(u) ? '<em>✦ ' + rainbowCount(u) + '</em>' : '') + '</span>' +
+      '<span class="sc">' + foundCount(u) + '/12</span>' +
     '</div>').join('');
   await sleep(30);
   card.classList.remove('vs-hidden');
@@ -1135,14 +1105,14 @@ function renderGoal(count, reached) {
     if (F.goalRepeat !== false) setTimeout(() => renderGoal(DATA.community.count, false), 4000);
   }
 }
-function pullScore(job) { return TIERS.indexOf(STARS[job.idx].tier) * 2 + (job.rb ? 5 : 0); }
+function pullScore(job) { return TIERS.indexOf(STARS[job.idx].tier); }
 function updateShowcase(job) {
   if (F.showcaseEnabled === false) return;
   const name = job.snap ? job.snap.n : job.login;
   const row = (lbl, j, who) =>
-    '<span class="mini">' + starVisual(j.idx, j.rb, false) + '</span><span>' +
+    '<span class="mini">' + starVisual(j.idx, false) + '</span><span>' +
     '<span class="lb">' + esc(lbl) + '</span><br><span class="tx">' + esc(who) + ' · ' +
-    esc((j.rb ? (F.textRainbow || 'Rainbow') + ' ' : '') + STARS[j.idx].name) + '</span></span>';
+    esc(STARS[j.idx].name) + '</span></span>';
   lastPull = { job, who: name };
   if (!bestPull || pullScore(job) >= pullScore(bestPull.job)) bestPull = { job, who: name };
   $('.hs-last').innerHTML = row(F.textLast || 'Last pull', lastPull.job, lastPull.who);

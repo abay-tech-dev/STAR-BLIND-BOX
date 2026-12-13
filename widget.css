@@ -145,21 +145,9 @@ html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
 }
 .vs-complete.on { animation: vs-pop .7s cubic-bezier(.2,1.6,.4,1) forwards; }
 
-/* ---------- Rainbow variant ---------- */
-.rainbow svg, svg.rainbow { animation: vs-hue 2.5s linear infinite; }
-#vs-card.is-rainbow .vs-burst { background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.4) 30%, transparent 70%); }
-#vs-card.is-rainbow .vs-rays { background: repeating-conic-gradient(#ff4d5e55 0 8deg, transparent 8deg 16deg, #ffd84d55 16deg 24deg, transparent 24deg 32deg, #4dc3ff55 32deg 40deg, transparent 40deg 48deg, #b05cff55 48deg 56deg, transparent 56deg 64deg); }
-.vs-pill.rb { color: #fff; border-color: transparent;
-  background: linear-gradient(90deg, #ff4d5e, #ff8a3d, #ffd84d, #3ddc97, #4dc3ff, #b05cff); }
-
-/* ---------- Slots : ID + marqueur rainbow ---------- */
+/* ---------- Slots : ID ---------- */
 .vs-slot .vs-id {
   position: absolute; left: -2px; top: -4px; font-size: 12px; font-weight: 700; opacity: .75;
-}
-.vs-slot .vs-rbdot {
-  position: absolute; right: -2px; top: -3px; width: 12px; height: 12px; border-radius: 50%;
-  background: conic-gradient(#ff4d5e, #ffd84d, #3ddc97, #4dc3ff, #b05cff, #ff4d5e);
-  box-shadow: 0 0 6px rgba(255,255,255,.6);
 }
 
 /* ---------- Échange / pari ---------- */
@@ -277,7 +265,6 @@ html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
   100% { transform: translateY(-245px) scale(1); }                 /* elle jaillit */
 }
 @keyframes vs-float  { 0%,100% { transform: translateY(-245px); } 50% { transform: translateY(-257px); } }
-@keyframes vs-hue    { to { filter: hue-rotate(360deg); } }
 @keyframes vs-spinY  { to { transform: rotateY(360deg); } }
 @keyframes vs-win    { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1.15); } }
 @keyframes vs-lost   { to { transform: scale(.3) rotate(25deg); opacity: 0; filter: grayscale(1); } }

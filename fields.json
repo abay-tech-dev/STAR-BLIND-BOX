@@ -149,7 +149,7 @@
     "min": 0,
     "max": 1000,
     "step": 1,
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "rateRare": {
     "type": "number",
@@ -158,7 +158,7 @@
     "min": 0,
     "max": 1000,
     "step": 1,
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "rateEpic": {
     "type": "number",
@@ -167,7 +167,7 @@
     "min": 0,
     "max": 1000,
     "step": 1,
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "rateLegendary": {
     "type": "number",
@@ -176,70 +176,55 @@
     "min": 0,
     "max": 1000,
     "step": 1,
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "label_common": {
     "type": "text",
     "label": "Common — label",
     "value": "Common",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "tierColorCommon": {
     "type": "colorpicker",
     "label": "Common — glow color",
     "value": "#b8b8c8",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "label_rare": {
     "type": "text",
     "label": "Rare — label",
     "value": "Rare",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "tierColorRare": {
     "type": "colorpicker",
     "label": "Rare — glow color",
     "value": "#4da3ff",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "label_epic": {
     "type": "text",
     "label": "Epic — label",
     "value": "Epic",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "tierColorEpic": {
     "type": "colorpicker",
     "label": "Epic — glow color",
     "value": "#b05cff",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "label_legendary": {
     "type": "text",
     "label": "Legendary — label",
     "value": "Legendary",
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "tierColorLegendary": {
     "type": "colorpicker",
     "label": "Legendary — glow color",
     "value": "#ffc531",
-    "group": "2. Rarity & rainbow"
-  },
-  "rainbowEnabled": {
-    "type": "checkbox",
-    "label": "Rainbow variants (shiny)",
-    "value": true,
-    "group": "2. Rarity & rainbow"
-  },
-  "rainbowChance": {
-    "type": "number",
-    "label": "Rainbow chance per box (%)",
-    "value": 3,
-    "min": 0,
-    "max": 100,
-    "step": 0.5,
-    "group": "2. Rarity & rainbow"
+    "group": "2. Rarity"
   },
   "star1Name": {
     "type": "text",
@@ -867,26 +852,6 @@
     "step": 1,
     "group": "6. Community goal, happy hour, showcase"
   },
-  "happyEffect": {
-    "type": "dropdown",
-    "label": "Happy hour effect",
-    "value": "both",
-    "options": {
-      "both": "x2 boxes + more rainbows",
-      "boxes": "x2 boxes",
-      "rainbow": "More rainbows"
-    },
-    "group": "6. Community goal, happy hour, showcase"
-  },
-  "happyRainbowMult": {
-    "type": "number",
-    "label": "Rainbow chance multiplier",
-    "value": 3,
-    "min": 1,
-    "max": 20,
-    "step": 1,
-    "group": "6. Community goal, happy hour, showcase"
-  },
   "showcaseEnabled": {
     "type": "checkbox",
     "label": "Showcase: last pull + best of the stream",
@@ -1004,7 +969,7 @@
   "msgHelp": {
     "type": "text",
     "label": "Chat message — Help overview (!starhelp)",
-    "value": "@{user} {open}: open a box · {stars}: your collection · {who} 7: who has star #7 · {trade} @name 7: ask for a star · {gift} @name 3: give a star · {fuse}: turn {n} copies into a rarer star · {bet} 3: bet a copy · {top}: leaderboard. More: {help} trade / fuse / rainbow / bet",
+    "value": "@{user} {open}: open a box · {stars}: your collection · {who} 7: who has star #7 · {trade} @name 7: ask for a star · {gift} @name 3: give a star · {fuse}: turn {n} copies into a rarer star · {bet} 3: bet a copy · {top}: leaderboard. More: {help} trade / fuse / bet",
     "group": "8. Chat bot & reminders"
   },
   "msgHelpTrade": {
@@ -1016,13 +981,7 @@
   "msgHelpFuse": {
     "type": "text",
     "label": "Chat message — Help: fuse ({n} {need})",
-    "value": "@{user} FUSE: {fuse} turns {n} copies of the same star into 1 random star of the next rarity (Common → Rare → Epic → Legendary → Rainbow). You keep 1 copy, so you need {need}. {fuse} alone picks your most duplicated star, {fuse} 3 picks star #3.",
-    "group": "8. Chat bot & reminders"
-  },
-  "msgHelpRainbow": {
-    "type": "text",
-    "label": "Chat message — Help: rainbow ({chance})",
-    "value": "@{user} RAINBOW ✦: each box has a {chance}% chance to give the shiny rainbow version of a star. It counts for your 12/12, and collecting all 12 rainbows makes you a RAINBOW MASTER. Add R to use one in a command: {trade} 5R 7, {bet} 5R.",
+    "value": "@{user} FUSE: {fuse} turns {n} copies of the same star into 1 random star of the next rarity (Common → Rare → Epic → Legendary). You keep 1 copy, so you need {need}. {fuse} alone picks your most duplicated star, {fuse} 3 picks star #3.",
     "group": "8. Chat bot & reminders"
   },
   "msgHelpBet": {
@@ -1172,7 +1131,7 @@
   "msgFuseUsage": {
     "type": "text",
     "label": "Chat message — FuseUsage",
-    "value": "@{user} {fuse} → uses {n} copies of your most duplicated star to get 1 random star of the next rarity. {fuse} 3 → choose star #3 (you need {need}, you keep 1). Rainbow stars can't be fused.",
+    "value": "@{user} {fuse} → uses {n} copies of your most duplicated star to get 1 random star of the next rarity. {fuse} 3 → choose star #3 (you need {need}, you keep 1).",
     "group": "8. Chat bot & reminders"
   },
   "msgFuseNone": {
@@ -1250,13 +1209,13 @@
       "all": "Every box",
       "rare": "Rare and above (commons go to the compact feed)",
       "epic": "Epic and above",
-      "legendary": "Legendary and rainbow only"
+      "legendary": "Legendary only"
     },
     "group": "9. Look"
   },
   "feedQueueAt": {
     "type": "number",
-    "label": "Send boxes to the compact feed when this many animations are already playing or waiting (legendary & rainbow always get the full animation)",
+    "label": "Send boxes to the compact feed when this many animations are already playing or waiting (legendary always gets the full animation)",
     "value": 1,
     "min": 1,
     "max": 50,
@@ -1375,22 +1334,10 @@
     "value": "Duplicate",
     "group": "10. On-screen texts"
   },
-  "textRainbow": {
-    "type": "text",
-    "label": "Rainbow variant name",
-    "value": "Rainbow",
-    "group": "10. On-screen texts"
-  },
   "textComplete": {
     "type": "text",
     "label": "Collection complete banner",
     "value": "COLLECTION COMPLETE!",
-    "group": "10. On-screen texts"
-  },
-  "textRainbowMaster": {
-    "type": "text",
-    "label": "All 12 rainbows banner",
-    "value": "RAINBOW MASTER!",
     "group": "10. On-screen texts"
   },
   "textCollection": {
@@ -1483,12 +1430,6 @@
     "value": "x2 boxes",
     "group": "10. On-screen texts"
   },
-  "textHappyRainbow": {
-    "type": "text",
-    "label": "Happy hour: rainbow effect",
-    "value": "rainbow x{m}",
-    "group": "10. On-screen texts"
-  },
   "textLast": {
     "type": "text",
     "label": "Showcase: last",
@@ -1533,7 +1474,7 @@
   },
   "soundLegendary": {
     "type": "sound-input",
-    "label": "Sound: Legendary, rainbow, collection complete",
+    "label": "Sound: Legendary, collection complete",
     "value": "",
     "group": "11. Sounds"
   },
@@ -1567,12 +1508,6 @@
   "testOpen": {
     "type": "button",
     "label": "Test: open a box",
-    "value": "",
-    "group": "12. Test"
-  },
-  "testRainbow": {
-    "type": "button",
-    "label": "Test: open a rainbow box",
     "value": "",
     "group": "12. Test"
   },
@@ -1611,5 +1546,11 @@
     "label": "Reset ALL collections",
     "value": "",
     "group": "12. Test"
+  },
+  "msgFuseMax": {
+    "type": "text",
+    "label": "Chat message — Fuse: already the rarest",
+    "value": "@{user} the rarest stars can't be fused any further.",
+    "group": "5. Chat messages"
   }
 }
